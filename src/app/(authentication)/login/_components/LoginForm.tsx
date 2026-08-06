@@ -35,8 +35,8 @@ export default function LoginForm() {
   const form = useForm<FormData>({
     resolver: zodResolver(loginFormSchema),
     defaultValues: {
-      email: "test@admin.com",
-      password: "test12345",
+      email: "",
+      password: "",
     },
   });
 
@@ -47,8 +47,8 @@ export default function LoginForm() {
     onSuccess: () => {
       toast.success("Login Success!", {
         description: searchParams.get("redirect_to")
-          ? "Redirecting to your page..."
-          : "Redirecting to the dashboard...",
+          ? "Redirigiendo..."
+          : "Redirigiendo al panel de control...",
         position: "top-center",
       });
 
@@ -57,7 +57,7 @@ export default function LoginForm() {
     },
     onError: (error) => {
       if (axios.isAxiosError(error)) {
-        const { errors } = error.response?.data;
+        const { errors } = error.response?.data || {};
 
         for (const key in errors) {
           if (errors[key]) {
@@ -84,11 +84,26 @@ export default function LoginForm() {
     }
   }, [isSuccess, searchParams]);
 
+  const urlError = searchParams.get("error");
+  const urlErrorMessage = urlError === "pending_activation"
+    ? "Tu cuenta está pendiente de activación. Un administrador debe aprobar tu cuenta y asignarte un rol antes de poder ingresar."
+    : urlError === "account_disabled"
+    ? "Tu cuenta se encuentra desactivada. Contacta con el administrador."
+    : urlError === "not_active"
+    ? "No tienes permisos para acceder. Tu cuenta no está activa."
+    : null;
+
   return (
     <div className="w-full">
-      <Typography variant="h2" className="mb-8">
-        Login
+      <Typography variant="h2" className="mb-8 text-center">
+        Inicia Sesión
       </Typography>
+
+      {urlErrorMessage && (
+        <div className="mb-4 p-3 rounded-lg border border-destructive/50 bg-destructive/10 text-destructive text-sm">
+          {urlErrorMessage}
+        </div>
+      )}
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -115,7 +130,7 @@ export default function LoginForm() {
           ))}
 
           <FormSubmitButton isPending={isPending} className="w-full">
-            Login
+            Iniciar sesión
           </FormSubmitButton>
         </form>
       </Form>
@@ -126,10 +141,10 @@ export default function LoginForm() {
 
       <div className="flex flex-wrap justify-between gap-4 w-full">
         <Typography variant="a" href="/forgot-password" className="md:!text-sm">
-          Forgot password?
+          ¿Olvidaste tu contraseña?
         </Typography>
         <Typography variant="a" href="/signup" className="md:!text-sm">
-          Create an account
+          Crear una cuenta
         </Typography>
       </div>
     </div>

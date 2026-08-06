@@ -8,7 +8,13 @@ export function objectToFormData<T extends Record<string, any>>(
       return;
     }
 
-    if (value instanceof File) {
+    if (Array.isArray(value)) {
+      value.forEach((item) => {
+        if (item !== null && item !== undefined) {
+          formData.append(key, item instanceof File ? item : String(item));
+        }
+      });
+    } else if (value instanceof File) {
       formData.append(key, value);
     } else {
       formData.append(key, String(value));

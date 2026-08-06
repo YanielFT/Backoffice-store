@@ -44,10 +44,10 @@ export function useAuthorization() {
     feature: F,
     action: keyof PermissionMap[F]
   ): boolean => {
-    if (isLoading || !profile || !profile.role) return false;
+    if (isLoading || !profile || !profile.roles || profile.roles.length === 0) return false;
 
     const allowedRoles = permissions[feature][action];
-    return (allowedRoles as UserRole[]).includes(profile.role);
+    return profile.roles.some((role) => (allowedRoles as UserRole[]).includes(role));
   };
 
   const isSelf = (staffId: string) => {

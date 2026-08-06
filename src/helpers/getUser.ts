@@ -1,3 +1,4 @@
+"use server"
 import { User } from "@supabase/auth-helpers-nextjs";
 
 import { createServerClient } from "@/lib/supabase/server";

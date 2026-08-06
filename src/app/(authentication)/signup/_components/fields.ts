@@ -7,28 +7,28 @@ interface SignupField extends InputField {
 export const signupFields: SignupField[] = [
   {
     name: "name",
-    label: "Name",
+    label: "Nombre",
     placeholder: "Admin",
     inputType: "text",
     autoComplete: "name",
   },
   {
     name: "email",
-    label: "Email",
+    label: "Correo electrónico",
     placeholder: "john@doe.com",
     inputType: "email",
     autoComplete: "email",
   },
   {
     name: "password",
-    label: "Password",
+    label: "Contraseña",
     placeholder: "**********",
     inputType: "password",
     autoComplete: "new-password",
   },
   {
     name: "confirmPassword",
-    label: "Confirm Password",
+    label: "Confirmar contraseña",
     placeholder: "**********",
     inputType: "password",
     autoComplete: "new-password",

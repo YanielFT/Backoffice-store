@@ -367,7 +367,7 @@ export type Database = {
           name: string;
           phone: string | null;
           published: boolean;
-          role_id: number;
+          status: Database["public"]["Enums"]["staff_status"];
           updated_at: string;
         };
         Insert: {
@@ -379,7 +379,7 @@ export type Database = {
           name: string;
           phone?: string | null;
           published?: boolean;
-          role_id: number;
+          status?: Database["public"]["Enums"]["staff_status"];
           updated_at?: string;
         };
         Update: {
@@ -391,18 +391,10 @@ export type Database = {
           name?: string;
           phone?: string | null;
           published?: boolean;
-          role_id?: number;
+          status?: Database["public"]["Enums"]["staff_status"];
           updated_at?: string;
         };
-        Relationships: [
-          {
-            foreignKeyName: "staff_role_id_fkey";
-            columns: ["role_id"];
-            isOneToOne: false;
-            referencedRelation: "staff_roles";
-            referencedColumns: ["id"];
-          }
-        ];
+        Relationships: [];
       };
       staff_roles: {
         Row: {
@@ -424,6 +416,39 @@ export type Database = {
           name?: Database["public"]["Enums"]["staff_role"];
         };
         Relationships: [];
+      };
+      staff_user_roles: {
+        Row: {
+          created_at: string;
+          role_id: number;
+          staff_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          role_id: number;
+          staff_id: string;
+        };
+        Update: {
+          created_at?: string;
+          role_id?: number;
+          staff_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "staff_user_roles_role_id_fkey";
+            columns: ["role_id"];
+            isOneToOne: false;
+            referencedRelation: "staff_roles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "staff_user_roles_staff_id_fkey";
+            columns: ["staff_id"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          }
+        ];
       };
     };
     Views: {
@@ -453,6 +478,7 @@ export type Database = {
       order_status_enum: "delivered" | "cancelled" | "pending" | "processing";
       payment_method_enum: "cash" | "card" | "credit";
       staff_role: "super_admin" | "admin" | "cashier";
+      staff_status: "pending" | "active" | "disabled";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -588,6 +614,7 @@ export const Constants = {
       order_status_enum: ["delivered", "cancelled", "pending", "processing"],
       payment_method_enum: ["cash", "card", "credit"],
       staff_role: ["super_admin", "admin", "cashier"],
+      staff_status: ["pending", "active", "disabled"],
     },
   },
 } as const;

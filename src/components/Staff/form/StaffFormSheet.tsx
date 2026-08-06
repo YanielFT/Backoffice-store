@@ -25,6 +25,21 @@ import {
   FormImageInput,
   FormReadonly,
 } from "@/components/shared/form";
+import {
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  FormControl,
+} from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { FormSubmitButton } from "@/components/shared/form/FormSubmitButton";
 
 import { staffFormSchema, StaffFormData } from "./schema";
@@ -158,6 +173,85 @@ export default function StaffFormSheet({
                     name="phone"
                     label="Staff Phone"
                     placeholder="Staff Phone"
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="status"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-col md:flex-row md:gap-x-4 md:space-y-0">
+                        <FormLabel className="md:flex-shrink-0 md:w-1/4 md:mt-2 leading-snug">
+                          Status
+                        </FormLabel>
+                        <div className="space-y-2 w-full">
+                          <Select
+                            value={field.value}
+                            onValueChange={field.onChange}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select Status" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent portalContainer={imageDropzoneRef.current || undefined}>
+                              <SelectItem value="pending">Pending</SelectItem>
+                              <SelectItem value="active">Active</SelectItem>
+                              <SelectItem value="disabled">Disabled</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </div>
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="roles"
+                    render={({ field }) => {
+                      const currentRoles = field.value || [];
+                      const availableRoles = [
+                        { id: "super_admin", label: "Super Admin" },
+                        { id: "admin", label: "Admin" },
+                        { id: "cashier", label: "Cashier" },
+                      ];
+
+                      return (
+                        <FormItem className="flex flex-col md:flex-row md:gap-x-4 md:space-y-0">
+                          <FormLabel className="md:flex-shrink-0 md:w-1/4 md:mt-2 leading-snug">
+                            Roles
+                          </FormLabel>
+                          <div className="space-y-3 w-full">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                              {availableRoles.map((role) => {
+                                const isChecked = currentRoles.includes(role.id);
+                                return (
+                                  <label
+                                    key={role.id}
+                                    className="flex items-center gap-2 p-3 border rounded-lg cursor-pointer hover:bg-accent/50 transition-colors"
+                                  >
+                                    <Checkbox
+                                      checked={isChecked}
+                                      onCheckedChange={(checked) => {
+                                        if (checked) {
+                                          field.onChange([...currentRoles, role.id]);
+                                        } else {
+                                          field.onChange(
+                                            currentRoles.filter((r) => r !== role.id)
+                                          );
+                                        }
+                                      }}
+                                    />
+                                    <span className="text-sm font-medium">{role.label}</span>
+                                  </label>
+                                );
+                              })}
+                            </div>
+                            <FormMessage />
+                          </div>
+                        </FormItem>
+                      );
+                    }}
                   />
                 </div>
               </FormSheetBody>

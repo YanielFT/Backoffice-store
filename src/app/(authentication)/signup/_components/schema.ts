@@ -2,20 +2,19 @@ import * as z from "zod";
 
 export const signupFormSchema = z
   .object({
-    name: z.string().min(1, "Please enter your name"),
+    name: z.string().min(1, "Introduce tu nombre"),
     email: z
       .string()
-      .min(1, "Please enter your email")
-      .email("Please enter a valid email"),
-    password: z.string().min(6, "Password must be at least 6 characters"),
+      .min(1, "Introduce tu correo electrónico")
+      .email("Introduce un correo electrónico válido"),
+    password: z
+      .string()
+      .min(6, "La contraseña debe tener al menos 6 caracteres"),
     confirmPassword: z
       .string()
-      .min(1, { message: "Please confirm your password" }),
-    privacy: z.literal(true, {
-      errorMap: () => ({ message: "You must agree to our privacy policy" }),
-    }),
+      .min(1, "Confirma tu contraseña"),
   })
   .refine((data) => data.password === data.confirmPassword, {
     path: ["confirmPassword"],
-    message: "Passwords don't match",
+    message: "Las contraseñas no coinciden",
   });

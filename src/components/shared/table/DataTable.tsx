@@ -124,8 +124,9 @@ export default function DataTable<TData>({
             <PaginationContent className="flex-wrap">
               <PaginationItem>
                 <PaginationPrevious
-                  onClick={handlePaginationPrev}
-                  disabled={!pagination.prev}
+                  onClick={pagination.prev ? handlePaginationPrev : undefined}
+                  aria-disabled={!pagination.prev}
+                  className={!pagination.prev ? "pointer-events-none opacity-50" : ""}
                 />
               </PaginationItem>
 
@@ -146,8 +147,9 @@ export default function DataTable<TData>({
 
               <PaginationItem>
                 <PaginationNext
-                  onClick={handlePaginationNext}
-                  disabled={!pagination.next}
+                  onClick={pagination.next ? handlePaginationNext : undefined}
+                  aria-disabled={!pagination.next}
+                  className={!pagination.next ? "pointer-events-none opacity-50" : ""}
                 />
               </PaginationItem>
             </PaginationContent>

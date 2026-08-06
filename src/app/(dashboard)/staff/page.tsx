@@ -1,8 +1,8 @@
 import { Metadata } from "next";
 
 import PageTitle from "@/components/shared/PageTitle";
-import StaffTable from "./_components/staff-table";
-import StaffFilters from "./_components/StaffFilters";
+import StaffFilters from "@/components/Staff/StaffFilters";
+import AllStaff from "@/components/Staff/staff-table";
 
 export const metadata: Metadata = {
   title: "Staff",
@@ -11,10 +11,10 @@ export const metadata: Metadata = {
 export default async function StaffPage() {
   return (
     <section>
-      <PageTitle>All Staff</PageTitle>
+      <PageTitle>Todo el personal</PageTitle>
 
       <StaffFilters />
-      <StaffTable />
+      <AllStaff />
     </section>
   );
 }

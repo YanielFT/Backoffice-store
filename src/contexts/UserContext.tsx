@@ -11,8 +11,10 @@ export type UserRole = Tables<"staff_roles">["name"];
 
 type UserProfile = {
   name: string | null;
+  email: string | null;
+  status: "pending" | "active" | "disabled" | null;
   image_url: string | null;
-  role: UserRole | null;
+  roles: UserRole[];
 };
 
 type UserContextType = {
@@ -50,7 +52,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         data: { session },
       } = await supabase.auth.getSession();
       if (!session?.user) {
-        return { user: null, role: null };
+        return { user: null, profile: null };
       }
 
       const { data: profile } = await supabase.rpc("get_my_profile");

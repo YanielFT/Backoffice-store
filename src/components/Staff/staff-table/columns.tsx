@@ -6,6 +6,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Typography from "@/components/ui/typography";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import noProfilePicture from "public/assets/no-profile-picture.jpg";
 
 import { TableSwitch } from "@/components/shared/table/TableSwitch";
@@ -21,7 +28,7 @@ import { format } from "date-fns";
 
 import { editStaff } from "@/actions/staff/editStaff";
 import { deleteStaff } from "@/actions/staff/deleteStaff";
-import { toggleStaffPublishedStatus } from "@/actions/staff/toggleStaffStatus";
+import { updateStaffStatus } from "@/actions/staff/toggleStaffStatus";
 import { HasPermission, IsSelf } from "@/hooks/use-authorization";
 
 const handleDemoDelete = () => {
@@ -81,47 +88,73 @@ export const getColumns = ({
       header: "role",
       cell: ({ row }) => (
         <Typography className="capitalize font-medium">
-          {row.original.staff_roles?.display_name}
+          {row.original.staff_user_roles?.map((sur) => sur.staff_roles?.display_name).join(", ")}
         </Typography>
       ),
     },
     {
       header: "status",
       cell: ({ row }) => {
-        const status = row.original.published ? "active" : "inactive";
+        const status = row.original.status.toLowerCase() as "pending" | "active" | "disabled";
+
+        if (!hasPermission("staff", "canEdit")) {
+          return (
+            <Badge
+              variant={StaffBadgeVariants[status]}
+              className="flex-shrink-0 text-xs capitalize"
+            >
+              {status}
+            </Badge>
+          );
+        }
 
         return (
-          <Badge
-            variant={StaffBadgeVariants[status]}
-            className="flex-shrink-0 text-xs capitalize"
+          <Select
+            defaultValue={status}
+            onValueChange={async (newStatus: "pending" | "active" | "disabled") => {
+              if (newStatus === status) return;
+              const res = await updateStaffStatus(row.original.id, newStatus);
+              if ("dbError" in res) {
+                toast.error(res.dbError);
+              } else {
+                toast.success(`Estado de "${row.original.name}" cambiado a ${newStatus}`);
+              }
+            }}
           >
-            {status}
-          </Badge>
+            <SelectTrigger className="h-8 w-[110px] text-xs capitalize">
+              <SelectValue placeholder={status} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="pending">Pending</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="disabled">Disabled</SelectItem>
+            </SelectContent>
+          </Select>
         );
       },
     },
   ];
 
-  if (hasPermission("staff", "canTogglePublished")) {
-    columns.splice(6, 0, {
-      header: "published",
-      cell: ({ row }) => (
-        <div className="pl-5">
-          <TableSwitch
-            checked={row.original.published}
-            toastSuccessMessage="Staff status updated successfully."
-            queryKey="staff"
-            onCheckedChange={() =>
-              toggleStaffPublishedStatus(
-                row.original.id,
-                row.original.published
-              )
-            }
-          />
-        </div>
-      ),
-    });
-  }
+  // if (hasPermission("staff", "canTogglePublished")) {
+  //   columns.splice(6, 0, {
+  //     header: "published",
+  //     cell: ({ row }) => (
+  //       <div className="pl-5">
+  //         <TableSwitch
+  //           checked={row.original.published}
+  //           toastSuccessMessage="Staff status updated successfully."
+  //           queryKey="staff"
+  //           onCheckedChange={() =>
+  //             toggleStaffPublishedStatus(
+  //               row.original.id,
+  //               row.original.published
+  //             )
+  //           }
+  //         />
+  //       </div>
+  //     ),
+  //   });
+  // }
 
   columns.splice(7, 0, {
     header: () => <span className="block text-center">actions</span>,
@@ -129,7 +162,7 @@ export const getColumns = ({
     cell: ({ row }) => {
       return (
         <div className="flex items-center justify-center gap-1">
-          {isSelf(row.original.id) && (
+          {hasPermission("staff", "canEdit") && (
             <StaffFormSheet
               key={row.original.id}
               title="Update Staff"
@@ -140,6 +173,10 @@ export const getColumns = ({
                 name: row.original.name,
                 phone: row.original.phone ?? "",
                 image: row.original.image_url ?? undefined,
+                status: (row.original.status.toLowerCase() as "pending" | "active" | "disabled") || "pending",
+                roles: row.original.staff_user_roles
+                  ?.map((sur) => sur.staff_roles?.name)
+                  .filter((n): n is string => Boolean(n)) ?? [],
               }}
               action={(formData) => editStaff(row.original.id, formData)}
               previewImage={row.original.image_url ?? undefined}
@@ -159,7 +196,7 @@ export const getColumns = ({
           {hasPermission("staff", "canDelete") && (
             <TooltipWrapper content="Delete Staff">
               <Button
-                onClick={handleDemoDelete}
+                onClick={() => deleteStaff(row.original.id)}
                 variant="ghost"
                 size="icon"
                 className="text-foreground"

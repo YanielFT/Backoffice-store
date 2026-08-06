@@ -1,8 +1,7 @@
 import { Metadata } from "next";
 
-import signupImg from "public/assets/signup.jpg";
-import AuthFormTemplate from "@/components/shared/auth/AuthFormTemplate";
 import SignupForm from "./_components/SignupForm";
+import SimpleFormTemplate from "@/components/shared/auth/SimpleFormTemplate";
 
 export const metadata: Metadata = {
   title: "Sign up",
@@ -10,8 +9,8 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <AuthFormTemplate image={signupImg}>
+    <SimpleFormTemplate className="w-full h-full">
       <SignupForm />
-    </AuthFormTemplate>
+    </SimpleFormTemplate>
   );
 }

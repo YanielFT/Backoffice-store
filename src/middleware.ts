@@ -19,8 +19,29 @@ export async function middleware(req: NextRequest) {
   const isAuthRoute = authRoutes.includes(req.nextUrl.pathname);
   const isLoggedIn = !!session?.user;
 
-  if (isLoggedIn && isAuthRoute) {
-    return NextResponse.redirect(new URL("/", req.url));
+  if (isLoggedIn) {
+    const { data: staff } = await supabase
+      .from("staff")
+      .select("status")
+      .eq("id", session.user.id)
+      .single();
+
+    const isActive = staff?.status === "active";
+
+    if (!isActive) {
+      await supabase.auth.signOut();
+      if (isAuthRoute) {
+        return res;
+      }
+      const loginUrl = new URL("/login", req.url);
+      const errorParam = staff?.status === "disabled" ? "account_disabled" : "pending_activation";
+      loginUrl.searchParams.set("error", errorParam);
+      return NextResponse.redirect(loginUrl);
+    }
+
+    if (isAuthRoute) {
+      return NextResponse.redirect(new URL("/", req.url));
+    }
   }
 
   if (!isLoggedIn && !isAuthRoute) {

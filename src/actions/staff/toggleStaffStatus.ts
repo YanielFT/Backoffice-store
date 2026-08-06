@@ -5,22 +5,20 @@ import { revalidatePath } from "next/cache";
 import { createServerActionClient } from "@/lib/supabase/server-action";
 import { ServerActionResponse } from "@/types/server-action";
 
-export async function toggleStaffPublishedStatus(
+export async function updateStaffStatus(
   staffId: string,
-  currentPublishedStatus: boolean
+  newStatus: "pending" | "active" | "disabled"
 ): Promise<ServerActionResponse> {
   const supabase = createServerActionClient();
 
-  const newPublishedStatus = !currentPublishedStatus;
-
   const { error: dbError } = await supabase
     .from("staff")
-    .update({ published: newPublishedStatus })
+    .update({ status: newStatus })
     .eq("id", staffId);
 
   if (dbError) {
     console.error("Database update failed:", dbError);
-    return { dbError: "Failed to update staff status." };
+    return { dbError: "Falló la actualización del estado del usuario." };
   }
 
   revalidatePath("/staff");

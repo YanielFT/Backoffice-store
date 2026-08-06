@@ -12,13 +12,15 @@ import { queryPaginatedTable } from "@/helpers/queryPaginatedTable";
 
 export async function fetchStaff(
   client: SupabaseClient<Database>,
-  { page = 1, limit = 10, search, role }: FetchStaffParams
+  { page = 1, limit = 15, search, role }: FetchStaffParams,
 ): Promise<FetchStaffResponse> {
   const selectQuery = `
     *,
-    staff_roles!inner (
-      name,
-      display_name
+    staff_user_roles (
+      staff_roles (
+        name,
+        display_name
+      )
     )
   `;
 
@@ -26,12 +28,12 @@ export async function fetchStaff(
 
   if (search) {
     query = query.or(
-      `name.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%`
+      `name.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%`,
     );
   }
 
   if (role) {
-    query = query.eq("staff_roles.name", role);
+    query = query.eq("staff_user_roles.staff_roles.name", role);
   }
 
   query = query.order("created_at", { ascending: false });
@@ -47,7 +49,7 @@ export async function fetchStaff(
 }
 
 export async function fetchStaffRolesDropdown(
-  client: SupabaseClient<Database>
+  client: SupabaseClient<Database>,
 ): Promise<StaffRolesDropdown[]> {
   const { data, error } = await client
     .from("staff_roles")
@@ -62,7 +64,7 @@ export async function fetchStaffRolesDropdown(
 }
 
 export async function fetchStaffDetails(
-  client: SupabaseClient<Database>
+  client: SupabaseClient<Database>,
 ): Promise<SBStaff | null> {
   const {
     data: { user },

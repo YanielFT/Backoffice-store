@@ -10,10 +10,10 @@ import { siteUrl } from "@/constants/siteUrl";
 type AuthProvider = "github" | "google";
 
 type Props = {
-  authType?: "Login" | "Signup";
+  authType?: "Iniciar sesión" | "Registrarte";
 };
 
-export default function AuthProviders({ authType = "Login" }: Props) {
+export default function AuthProviders({ authType = "Iniciar sesión" }: Props) {
   const supabase = createClientComponentClient();
 
   // Handle authentication with OAuth providers.
@@ -29,21 +29,12 @@ export default function AuthProviders({ authType = "Login" }: Props) {
   return (
     <div className="space-y-4 mb-10">
       <Button
-        onClick={() => handleAuth("github")}
-        variant="secondary"
-        className="w-full min-h-14"
-      >
-        <FaGithub className="mr-3 size-4" />
-        {authType} With Github
-      </Button>
-
-      <Button
         onClick={() => handleAuth("google")}
         variant="secondary"
         className="w-full min-h-14"
       >
         <FcGoogle className="mr-3 size-4" />
-        {authType} With Google
+        {authType} con Google
       </Button>
     </div>
   );

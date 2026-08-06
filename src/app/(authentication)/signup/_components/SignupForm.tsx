@@ -1,9 +1,7 @@
 "use client";
 
 import axios from "axios";
-import { useEffect } from "react";
 import { toast } from "sonner";
-import { redirect } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -42,15 +40,18 @@ export default function SignupForm() {
     },
   });
 
-  const { mutate, isPending, isSuccess } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: async (formData: FormData) => {
-      await axios.post("/auth/sign-up", formData);
+      const res = await axios.post("/auth/sign-up", formData);
+      return res.data;
     },
-    onSuccess: () => {
-      toast.success("Signup Success!", {
+    onSuccess: (data) => {
+      toast.success("Registro completado!", {
         description:
-          "Account created succesfully. Redirecting to the dashboard...",
+          data?.message ||
+          "Por favor, revisa tu correo electrónico para verificar tu cuenta.",
         position: "top-center",
+        duration: 6000,
       });
 
       form.reset();
@@ -58,7 +59,7 @@ export default function SignupForm() {
     },
     onError: (error) => {
       if (axios.isAxiosError(error)) {
-        const { errors } = error.response?.data;
+        const { errors } = error.response?.data || {};
 
         for (const key in errors) {
           if (errors[key]) {
@@ -77,16 +78,10 @@ export default function SignupForm() {
     mutate(formData);
   };
 
-  useEffect(() => {
-    if (isSuccess) {
-      return redirect("/");
-    }
-  }, [isSuccess]);
-
   return (
     <div className="w-full">
       <Typography variant="h2" className="mb-8">
-        Create an Account
+        Crea una cuenta
       </Typography>
 
       <Form {...form}>
@@ -113,7 +108,7 @@ export default function SignupForm() {
             />
           ))}
 
-          <FormField
+          {/* <FormField
             control={form.control}
             name="privacy"
             render={({ field }) => (
@@ -141,20 +136,20 @@ export default function SignupForm() {
                 <FormMessage />
               </FormItem>
             )}
-          />
+          /> */}
 
           <FormSubmitButton isPending={isPending} className="w-full">
-            Create account
+            Crea una cuenta
           </FormSubmitButton>
         </form>
       </Form>
 
       <Separator className="my-12" />
-      <AuthProviders authType="Signup" />
+      <AuthProviders authType="Registrarte" />
 
       <div>
         <Typography variant="a" href="/login" className="md:!text-sm">
-          Already have an account? Login
+          Iniciar sesión
         </Typography>
       </div>
     </div>

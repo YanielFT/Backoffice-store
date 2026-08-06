@@ -12,6 +12,7 @@ import { getSearchParams } from "@/helpers/getSearchParams";
 import { fetchStaff } from "@/services/staff";
 import { createBrowserClient } from "@/lib/supabase/client";
 import { useAuthorization } from "@/hooks/use-authorization";
+import Typography from "@/components/ui/typography";
 
 export default function AllStaff() {
   const { hasPermission, isSelf } = useAuthorization();
@@ -30,16 +31,22 @@ export default function AllStaff() {
     placeholderData: keepPreviousData,
   });
 
+  console.log(staff);
+
+
   if (isLoading)
     return <TableSkeleton perPage={limit} columns={skeletonColumns} />;
 
-  if (isError || !staff)
+  if (isError)
     return (
       <TableError
-        errorMessage="Something went wrong while trying to fetch staff."
+        errorMessage="Algo fue mal al intentar obtener el personal."
         refetch={refetch}
       />
     );
+  if (!staff) {
+    return <div className="flex-1 flex flex-col justify-center items-center min-h-60"> <Typography>No hay datos</Typography></div>
+  }
 
   return (
     <StaffTable

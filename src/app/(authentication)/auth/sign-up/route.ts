@@ -17,8 +17,7 @@ export async function POST(request: Request) {
     name,
     email,
     password,
-    confirmPassword,
-    privacy,
+    confirmPassword
   });
 
   // If there are validation errors, return a JSON response with the errors and a 401 status.
@@ -27,7 +26,7 @@ export async function POST(request: Request) {
   }
 
   // Attempt to sign up the user with the provided email and password using Supabase's signUp method.
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
@@ -37,7 +36,37 @@ export async function POST(request: Request) {
     },
   });
 
-  // If there is an error during sign-up, return a JSON response with the error message and a 401 status.
+  const isAlreadyRegistered =
+    error?.message?.toLowerCase().includes("already registered") ||
+    (data?.user && data.user.identities && data.user.identities.length === 0);
+
+  if (isAlreadyRegistered) {
+    // Attempt to resend the confirmation email to see if the user was unconfirmed
+    const { error: resendError } = await supabase.auth.resend({
+      type: "signup",
+      email,
+    });
+
+    if (!resendError) {
+      await supabase.auth.signOut();
+      return NextResponse.json({
+        success: true,
+        message:
+          "Tu correo ya estaba registrado pero no había sido verificado. Te hemos reenviado el enlace de confirmación a tu correo.",
+      });
+    }
+
+    return NextResponse.json(
+      {
+        errors: {
+          email: "Este correo electrónico ya está registrado. Por favor inicia sesión.",
+        },
+      },
+      { status: 400 }
+    );
+  }
+
+  // If there is another error during sign-up
   if (error) {
     return NextResponse.json(
       {
@@ -49,6 +78,13 @@ export async function POST(request: Request) {
     );
   }
 
+  // Ensure new user session is signed out so they must wait for activation
+  await supabase.auth.signOut();
+
   // If sign-up is successful, return a JSON response indicating success.
-  return NextResponse.json({ success: true });
+  return NextResponse.json({
+    success: true,
+    message:
+      "Cuenta creada exitosamente. Tu cuenta está pendiente de aprobación por un administrador.",
+  });
 }

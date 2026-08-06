@@ -17,7 +17,7 @@ export default function PageTitle({
     <Typography
       variant="h3"
       component={component}
-      className={cn("mb-6", className)}
+      className={cn("mb-6 uppercase", className)}
     >
       {children}
     </Typography>

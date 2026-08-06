@@ -1,16 +1,18 @@
 import { Database } from "@/types/supabase";
 import { Pagination } from "@/types/pagination";
 
-export type StaffStatus = "active" | "inactive";
+export type StaffStatus = "active" | "disabled" | "pending";
 
 export type SBStaff = Database["public"]["Tables"]["staff"]["Row"];
 type SBStaffRole = Database["public"]["Tables"]["staff_roles"]["Row"];
 
 export type Staff = SBStaff & {
-  staff_roles: {
-    name: string | null;
-    display_name: string | null;
-  } | null;
+  staff_user_roles: {
+    staff_roles: {
+      name: string | null;
+      display_name: string | null;
+    } | null;
+  }[];
 };
 
 export interface FetchStaffParams {
