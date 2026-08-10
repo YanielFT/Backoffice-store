@@ -64,11 +64,11 @@ export default function StaffFilters() {
             />
 
             <Select value={role} onValueChange={handleRoleChange}>
-              <SelectTrigger className="md:basis-1/3 capitalize h-12">
+              <SelectTrigger className="md:max-w-40 capitalize h-12">
                 <SelectValue placeholder="Rol" />
               </SelectTrigger>
 
-              <SelectContent>
+              <SelectContent >
                 <FetchDropdownContainer
                   isLoading={isLoading}
                   isError={isError}

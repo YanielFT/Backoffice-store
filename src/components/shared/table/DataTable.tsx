@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { Table as TableType, flexRender } from "@tanstack/react-table";
 
 import {
@@ -61,7 +60,7 @@ export default function DataTable<TData>({
       {/* data table */}
       <Table>
         <TableHeader className="bg-popover">
-          {table.getHeaderGroups().map((headerGroup) => (
+          {table?.getHeaderGroups?.()?.map((headerGroup) => (
             <TableRow key={headerGroup.id} className="hover:bg-transparent">
               {headerGroup.headers.map((header) => {
                 return (
@@ -83,7 +82,7 @@ export default function DataTable<TData>({
         </TableHeader>
 
         <TableBody>
-          {table.getRowModel().rows?.length ? (
+          {table?.getRowModel?.()?.rows?.length ? (
             table.getRowModel().rows.map((row) => (
               <TableRow
                 key={row.id}
@@ -100,7 +99,7 @@ export default function DataTable<TData>({
           ) : (
             <TableRow>
               <TableCell
-                colSpan={table.options.columns.length}
+                colSpan={table?.options?.columns?.length ?? 1}
                 className="h-32 text-center"
               >
                 No hay resultado.
@@ -113,15 +112,15 @@ export default function DataTable<TData>({
       {/* pagination */}
       {pagination?.items > 0 && (
         <div className="flex-1 flex flex-col md:flex-row items-center justify-between gap-3.5 p-4 bg-popover text-muted-foreground">
-          <Typography className="text-sm flex-shrink-0 font-medium">
+          <Typography className="text-sm shrink-0 font-medium">
             Mostrando{" "}
-            {Math.max((pagination.current - 1) * pagination.limit + 1, 1)} to{" "}
+            {Math.max((pagination.current - 1) * pagination.limit + 1, 1)} de{" "}
             {Math.min(pagination.current * pagination.limit, pagination.items)}{" "}
             de {pagination.items}
           </Typography>
 
           <Pagination>
-            <PaginationContent className="flex-1 justify-end items-end">
+            <PaginationContent className="flex-1 justify-center items-center sm:justify-end ">
               <PaginationItem>
                 <PaginationPrevious
                   onClick={pagination.prev ? handlePaginationPrev : undefined}

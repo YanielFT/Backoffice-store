@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ZoomIn, PenSquare, Trash2 } from "lucide-react";
 import { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
+import { es } from "date-fns/locale";
 import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
@@ -42,7 +43,10 @@ export const getColumns = ({
     },
     {
       header: "joining date",
-      cell: ({ row }) => format(row.original.created_at, "PP"),
+      cell: ({ row }) =>
+        row.original.created_at
+          ? format(new Date(row.original.created_at), "PP", { locale: es })
+          : "—",
     },
     {
       header: "name",

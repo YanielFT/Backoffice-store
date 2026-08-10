@@ -1,11 +1,10 @@
-import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs";
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { createServerClient } from "@/lib/supabase/server";
 
 import { siteUrl } from "@/constants/siteUrl";
 
 export async function POST() {
-  const supabase = createRouteHandlerClient({ cookies });
+  const supabase = await createServerClient();
 
   // Sign the user out by invoking the signOut method of the Supabase auth client.
   await supabase.auth.signOut();

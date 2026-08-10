@@ -11,7 +11,7 @@ export async function editStaff(
   staffId: string,
   formData: FormData,
 ): Promise<StaffServerActionResponse> {
-  const supabase = createServerActionClient();
+  const supabase = await createServerActionClient();
 
   const rawRoles = formData.getAll("roles");
   const rolesArray =

@@ -25,6 +25,7 @@ import { StaffBadgeVariants } from "@/constants/badge";
 import { SkeletonColumn } from "@/types/skeleton";
 import { Staff } from "@/services/staff/types";
 import { format } from "date-fns";
+import { es } from "date-fns/locale";
 
 import { editStaff } from "@/actions/staff/editStaff";
 import { deleteStaff } from "@/actions/staff/deleteStaff";
@@ -48,7 +49,7 @@ export const getColumns = ({
   const queryClient = useQueryClient();
   const columns: ColumnDef<Staff>[] = [
     {
-      header: "name",
+      header: "Nombre",
       cell: ({ row }) => (
         <div className="flex gap-2 items-center">
           <ImagePlaceholder
@@ -66,7 +67,7 @@ export const getColumns = ({
       ),
     },
     {
-      header: "email",
+      header: "Correo",
       cell: ({ row }) => (
         <Typography className="block max-w-52 truncate">
           {row.original.email}
@@ -74,7 +75,7 @@ export const getColumns = ({
       ),
     },
     {
-      header: () => <span className="block text-center">phone</span>,
+      header: () => <span className="block text-center">Telefóno</span>,
       id: "phone",
       cell: ({ row }) => (
         <Typography className="block text-center">
@@ -83,11 +84,14 @@ export const getColumns = ({
       ),
     },
     {
-      header: "joining date",
-      cell: ({ row }) => format(row.original.created_at, "PP"),
+      header: "Fecha de ingreso",
+      cell: ({ row }) =>
+        row.original.created_at
+          ? format(new Date(row.original.created_at), "PP", { locale: es })
+          : "—",
     },
     {
-      header: "role",
+      header: "Rol",
       cell: ({ row }) => (
         <Typography className="capitalize font-medium">
           {row.original.staff_user_roles?.map((sur) => sur.staff_roles?.display_name).join(", ")}
@@ -95,7 +99,7 @@ export const getColumns = ({
       ),
     },
     {
-      header: "status",
+      header: "Estado",
       cell: ({ row }) => {
         const status = row.original.status.toLowerCase() as "pending" | "active" | "disabled";
 
@@ -103,7 +107,7 @@ export const getColumns = ({
           return (
             <Badge
               variant={StaffBadgeVariants[status]}
-              className="flex-shrink-0 text-xs capitalize"
+              className="shrink-0 text-xs capitalize"
             >
               {status}
             </Badge>
@@ -128,9 +132,9 @@ export const getColumns = ({
               <SelectValue placeholder={status} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="active">Active</SelectItem>
-              <SelectItem value="disabled">Disabled</SelectItem>
+              <SelectItem value="pending">Pendiente</SelectItem>
+              <SelectItem value="active">Activo</SelectItem>
+              <SelectItem value="disabled">Desactivado</SelectItem>
             </SelectContent>
           </Select>
         );
@@ -141,7 +145,7 @@ export const getColumns = ({
 
   if (hasPermission("staff", "canEdit") || hasPermission("staff", "canDelete")) {
     columns.splice(7, 0, {
-      header: () => <span className="block text-center">actions</span>,
+      header: () => <span className="block text-center">Acciones</span>,
       id: "actions",
       cell: ({ row }) => {
         return (
@@ -197,11 +201,13 @@ export const getColumns = ({
 
     return columns;
   }
+
+  return columns;
 };
 
 export const skeletonColumns: SkeletonColumn[] = [
   {
-    header: "name",
+    header: "Nombre",
     cell: (
       <div className="flex gap-2 items-center">
         <Skeleton className="size-8 rounded-full" />
@@ -211,27 +217,27 @@ export const skeletonColumns: SkeletonColumn[] = [
     ),
   },
   {
-    header: "email",
+    header: "Correo",
     cell: <Skeleton className="w-32 h-8" />,
   },
   {
-    header: "phone",
+    header: "Telefóno",
     cell: <Skeleton className="w-20 h-10" />,
   },
   {
-    header: "joining date",
+    header: "Fecha de ingreso",
     cell: <Skeleton className="w-20 h-8" />,
   },
   {
-    header: "role",
+    header: "Rol",
     cell: <Skeleton className="w-20 h-8" />,
   },
   {
-    header: "status",
+    header: "Estado",
     cell: <Skeleton className="w-24 h-8" />,
   },
   {
-    header: "actions",
+    header: "Acciones",
     cell: <Skeleton className="w-20 h-8" />,
   },
 ];

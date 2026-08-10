@@ -13,10 +13,9 @@ export default function StaffTable({
   pagination,
 }: DataTableProps<Staff>) {
   const table = useReactTable({
-    data,
-    columns,
+    data: data ?? [],
+    columns: columns ?? [],
     getCoreRowModel: getCoreRowModel(),
   });
-
   return <DataTable table={table} pagination={pagination} />;
 }

@@ -9,7 +9,7 @@ export async function updateStaffStatus(
   staffId: string,
   newStatus: "pending" | "active" | "disabled",
 ): Promise<ServerActionResponse> {
-  const supabase = createServerActionClient();
+  const supabase = await createServerActionClient();
 
   const { error: dbError } = await supabase
     .from("staff")

@@ -14,8 +14,8 @@ export default function CategoryTable({
   setRowSelection,
 }: DataTableWithRowSelectionProps<Category>) {
   const table = useReactTable({
-    data,
-    columns,
+    data: data ?? [],
+    columns: columns ?? [],
     getCoreRowModel: getCoreRowModel(),
     getRowId: (row) => row.id,
     state: {
