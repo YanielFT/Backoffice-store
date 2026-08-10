@@ -7,6 +7,7 @@ export { default as FormSwitch } from "./FormSwitch";
 export { default as FormReadonly } from "./FormReadonly";
 export { default as FormImageInput } from "./FormImageInput";
 export { default as FormPriceInput } from "./FormPriceInput";
+export { default as FormSelect } from "./FormSelect";
 export { default as FormSelectInput } from "./FormSelectInput";
 export { default as FormSlugInput } from "./FormSlugInput";
 export { default as FormTextInput } from "./FormTextInput";

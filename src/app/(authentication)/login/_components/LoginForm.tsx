@@ -1,7 +1,7 @@
 "use client";
 
 import axios from "axios";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { redirect, useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -31,6 +31,7 @@ type FormData = z.infer<typeof loginFormSchema>;
 export default function LoginForm() {
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
+  const [urlErrorMessage, setUrlErrorMessage] = useState<string | null>(null);
 
   const form = useForm<FormData>({
     resolver: zodResolver(loginFormSchema),
@@ -61,9 +62,10 @@ export default function LoginForm() {
 
         for (const key in errors) {
           if (errors[key]) {
-            form.setError(key as keyof FormData, {
-              message: errors[key],
-            });
+            // form.setError(key as keyof FormData, {
+            //   message: errors[key],
+            // });
+            setUrlErrorMessage(errors[key])
           }
         }
       } else {
@@ -85,13 +87,13 @@ export default function LoginForm() {
   }, [isSuccess, searchParams]);
 
   const urlError = searchParams.get("error");
-  const urlErrorMessage = urlError === "pending_activation"
-    ? "Tu cuenta está pendiente de activación. Un administrador debe aprobar tu cuenta y asignarte un rol antes de poder ingresar."
+  urlError === "pending_activation"
+    ? setUrlErrorMessage("Tu cuenta está pendiente de activación. Un administrador debe aprobar tu cuenta y asignarte un rol antes de poder ingresar.")
     : urlError === "account_disabled"
-    ? "Tu cuenta se encuentra desactivada. Contacta con el administrador."
-    : urlError === "not_active"
-    ? "No tienes permisos para acceder. Tu cuenta no está activa."
-    : null;
+      ? setUrlErrorMessage("Tu cuenta se encuentra desactivada. Contacta con el administrador.")
+      : urlError === "not_active"
+        ? setUrlErrorMessage("No tienes permisos para acceder. Tu cuenta no está activa.")
+        : null;
 
   return (
     <div className="w-full">

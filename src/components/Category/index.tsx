@@ -1,16 +1,16 @@
 "use client";
 
-import { useState, Fragment } from "react";
+import { useState } from "react";
 
 import AllCategories from "./categories-table";
 import CategoryActions from "./CategoryActions";
 import CategoryFilters from "./CategoryFilters";
 
-export default function Products() {
+export default function Categories() {
   const [rowSelection, setRowSelection] = useState({});
 
   return (
-    <Fragment>
+    <>
       <CategoryActions
         rowSelection={rowSelection}
         setRowSelection={setRowSelection}
@@ -20,6 +20,6 @@ export default function Products() {
         rowSelection={rowSelection}
         setRowSelection={setRowSelection}
       />
-    </Fragment>
+    </>
   );
 }

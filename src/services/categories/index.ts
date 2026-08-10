@@ -11,12 +11,16 @@ import { queryPaginatedTable } from "@/helpers/queryPaginatedTable";
 
 export async function fetchCategories(
   client: SupabaseClient<Database>,
-  { page = 1, limit = 10, search }: FetchCategoriesParams
+  { page = 1, limit = 10, search, published }: FetchCategoriesParams,
 ): Promise<FetchCategoriesResponse> {
   let query = client.from("categories").select("*", { count: "exact" });
 
   if (search) {
     query = query.ilike("name", `%${search}%`);
+  }
+
+  if (published) {
+    query = query.eq("published", published);
   }
 
   query = query.order("created_at", { ascending: false });
@@ -27,14 +31,14 @@ export async function fetchCategories(
       page,
       limit,
       query,
-    }
+    },
   );
 
   return paginatedCategories;
 }
 
 export async function fetchCategoriesDropdown(
-  client: SupabaseClient<Database>
+  client: SupabaseClient<Database>,
 ): Promise<CategoryDropdown[]> {
   const { data, error } = await client
     .from("categories")

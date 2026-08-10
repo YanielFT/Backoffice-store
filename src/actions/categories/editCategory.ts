@@ -3,15 +3,15 @@
 import { revalidatePath } from "next/cache";
 
 import { createServerActionClient } from "@/lib/supabase/server-action";
-import { categoryFormSchema } from "@/app/(dashboard)/categories/_components/form/schema";
+import { categoryFormSchema } from "@/components/Category/form/schema";
 import { formatValidationErrors } from "@/helpers/formatValidationErrors";
 import { CategoryServerActionResponse } from "@/types/server-action";
 
 export async function editCategory(
   categoryId: string,
-  formData: FormData
+  formData: FormData,
 ): Promise<CategoryServerActionResponse> {
-  const supabase = createServerActionClient();
+  const supabase = await createServerActionClient();
 
   const parsedData = categoryFormSchema.safeParse({
     name: formData.get("name"),
@@ -23,7 +23,7 @@ export async function editCategory(
   if (!parsedData.success) {
     return {
       validationErrors: formatValidationErrors(
-        parsedData.error.flatten().fieldErrors
+        parsedData.error.flatten().fieldErrors,
       ),
     };
   }

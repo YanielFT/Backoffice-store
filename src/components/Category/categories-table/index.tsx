@@ -20,7 +20,7 @@ export default function AllCategories({
 }: RowSelectionProps) {
   const { hasPermission } = useAuthorization();
   const columns = getColumns({ hasPermission });
-  const { page, limit, search } = getSearchParams(useSearchParams());
+  const { page, limit, search, published } = getSearchParams(useSearchParams());
 
   const {
     data: categories,
@@ -28,9 +28,9 @@ export default function AllCategories({
     isError,
     refetch,
   } = useQuery({
-    queryKey: ["categories", page, limit, search],
+    queryKey: ["categories", page, limit, search, published],
     queryFn: () =>
-      fetchCategories(createBrowserClient(), { page, limit, search }),
+      fetchCategories(createBrowserClient(), { page, limit, search, published }),
     placeholderData: keepPreviousData,
   });
 

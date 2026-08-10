@@ -9,6 +9,7 @@ export interface FetchCategoriesParams {
   page?: number;
   limit?: number;
   search?: string;
+  published?: boolean;
 }
 
 export interface FetchCategoriesResponse {

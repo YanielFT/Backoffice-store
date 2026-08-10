@@ -1,7 +1,8 @@
 import { Metadata } from "next";
 
 import PageTitle from "@/components/shared/PageTitle";
-import Categories from "./_components";
+import Categories from "@/components/Category";
+
 
 export const metadata: Metadata = {
   title: "Categories",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 export default async function CategoriesPage() {
   return (
     <section>
-      <PageTitle>Categories</PageTitle>
+      <PageTitle>Categorías</PageTitle>
 
       <Categories />
     </section>

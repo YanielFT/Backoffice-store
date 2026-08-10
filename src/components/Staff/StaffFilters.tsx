@@ -4,23 +4,16 @@ import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import FetchDropdownContainer from "@/components/shared/FetchDropdownContainer";
 
 import { createBrowserClient } from "@/lib/supabase/client";
 import { fetchStaffRolesDropdown } from "@/services/staff";
 import useStaffSearchParamsHandler, { ActiveFilters } from "./filters/useStaffSearchParamsHandler";
 import { useEffect } from "react";
+import { FormSelect } from "../shared/form";
 
 export default function StaffFilters() {
   const {
@@ -63,36 +56,22 @@ export default function StaffFilters() {
               onChange={handleSearchChange}
             />
 
-            <Select value={role} onValueChange={handleRoleChange}>
-              <SelectTrigger className="md:max-w-40 capitalize h-12">
-                <SelectValue placeholder="Rol" />
-              </SelectTrigger>
 
-              <SelectContent >
-                <FetchDropdownContainer
-                  isLoading={isLoading}
-                  isError={isError}
-                  errorMessage="Error al cargar los roles"
-                >
-                  <SelectItem key="all" value="all">
-                    Todos los roles
-                  </SelectItem>
-
-                  {!isLoading &&
-                    !isError &&
-                    staffRoles &&
-                    staffRoles.map((roleItem) => (
-                      <SelectItem
-                        key={roleItem.name}
-                        value={roleItem.name}
-                        className="capitalize"
-                      >
-                        {roleItem.display_name}
-                      </SelectItem>
-                    ))}
-                </FetchDropdownContainer>
-              </SelectContent>
-            </Select>
+            <FormSelect
+              value={role}
+              onValueChange={handleRoleChange}
+              options={[
+                { label: "Roles", value: "all" },
+                ...(staffRoles?.map((roleItem) => ({
+                  label: roleItem.display_name,
+                  value: roleItem.name,
+                })) || []),
+              ]}
+              placeholder="Roles"
+              isLoading={isLoading}
+              isError={isError}
+              errorMessage="Error al cargar los roles"
+            />
           </div>
         </div>
 
