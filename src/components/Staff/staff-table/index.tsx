@@ -35,7 +35,7 @@ export default function AllStaff() {
 
 
   if (isLoading)
-    return <TableSkeleton perPage={limit} columns={skeletonColumns} />;
+    return <TableSkeleton perPage={limit ?? 15} columns={skeletonColumns} />;
 
   if (isError)
     return (
@@ -44,13 +44,14 @@ export default function AllStaff() {
         refetch={refetch}
       />
     );
-  if (!staff) {
+
+  if (!staff?.data) {
     return <div className="flex-1 flex flex-col justify-center items-center min-h-60"> <Typography>No hay datos</Typography></div>
   }
 
   return (
     <StaffTable
-      columns={columns}
+      columns={columns!}
       data={staff.data}
       pagination={staff.pagination}
     />

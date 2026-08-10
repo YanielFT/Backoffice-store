@@ -30,6 +30,7 @@ import { editStaff } from "@/actions/staff/editStaff";
 import { deleteStaff } from "@/actions/staff/deleteStaff";
 import { updateStaffStatus } from "@/actions/staff/toggleStaffStatus";
 import { HasPermission, IsSelf } from "@/hooks/use-authorization";
+import { useQueryClient } from "@tanstack/react-query";
 
 const handleDemoDelete = () => {
   toast.error("Sorry, this feature is not allowed in demo mode", {
@@ -44,6 +45,7 @@ export const getColumns = ({
   hasPermission: HasPermission;
   isSelf: IsSelf;
 }) => {
+  const queryClient = useQueryClient();
   const columns: ColumnDef<Staff>[] = [
     {
       header: "name",
@@ -114,6 +116,7 @@ export const getColumns = ({
             onValueChange={async (newStatus: "pending" | "active" | "disabled") => {
               if (newStatus === status) return;
               const res = await updateStaffStatus(row.original.id, newStatus);
+              queryClient.invalidateQueries({ queryKey: ["staff"] });
               if ("dbError" in res) {
                 toast.error(res.dbError);
               } else {
@@ -135,94 +138,65 @@ export const getColumns = ({
     },
   ];
 
-  // if (hasPermission("staff", "canTogglePublished")) {
-  //   columns.splice(6, 0, {
-  //     header: "published",
-  //     cell: ({ row }) => (
-  //       <div className="pl-5">
-  //         <TableSwitch
-  //           checked={row.original.published}
-  //           toastSuccessMessage="Staff status updated successfully."
-  //           queryKey="staff"
-  //           onCheckedChange={() =>
-  //             toggleStaffPublishedStatus(
-  //               row.original.id,
-  //               row.original.published
-  //             )
-  //           }
-  //         />
-  //       </div>
-  //     ),
-  //   });
-  // }
 
-  columns.splice(7, 0, {
-    header: () => <span className="block text-center">actions</span>,
-    id: "actions",
-    cell: ({ row }) => {
-      return (
-        <div className="flex items-center justify-center gap-1">
-          {hasPermission("staff", "canEdit") && (
-            <StaffFormSheet
-              key={row.original.id}
-              title="Update Staff"
-              description="Update necessary staff information here"
-              submitButtonText="Update Staff"
-              actionVerb="updated"
-              initialData={{
-                name: row.original.name,
-                phone: row.original.phone ?? "",
-                image: row.original.image_url ?? undefined,
-                status: (row.original.status.toLowerCase() as "pending" | "active" | "disabled") || "pending",
-                roles: row.original.staff_user_roles
-                  ?.map((sur) => sur.staff_roles?.name)
-                  .filter((n): n is string => Boolean(n)) ?? [],
-              }}
-              action={(formData) => editStaff(row.original.id, formData)}
-              previewImage={row.original.image_url ?? undefined}
-              staffEmail={row.original.email}
-            >
-              <SheetTooltip
-                buttonClassName={
-                  !hasPermission("staff", "canEdit") ? "ml-5" : undefined
-                }
-                content="Edit Profile"
+  if (hasPermission("staff", "canEdit") || hasPermission("staff", "canDelete")) {
+    columns.splice(7, 0, {
+      header: () => <span className="block text-center">actions</span>,
+      id: "actions",
+      cell: ({ row }) => {
+        return (
+          <div className="flex items-center justify-center gap-1">
+            {hasPermission("staff", "canEdit") && (
+              <StaffFormSheet
+                key={row.original.id}
+                title="Modificar cuenta de personal"
+                description="Modifica la información personal del personal"
+                submitButtonText="Modificar personal"
+                actionVerb="Modificar"
+                initialData={{
+                  name: row.original.name,
+                  phone: row.original.phone ?? "",
+                  image: row.original.image_url ?? undefined,
+                  status: (row.original.status.toLowerCase() as "pending" | "active" | "disabled") || "pending",
+                  roles: row.original.staff_user_roles
+                    ?.map((sur) => sur.staff_roles?.name)
+                    .filter((n): n is string => Boolean(n)) ?? [],
+                }}
+                action={(formData) => editStaff(row.original.id, formData)}
+                previewImage={row.original.image_url ?? undefined}
+                staffEmail={row.original.email}
               >
-                <PenSquare className="size-5" />
-              </SheetTooltip>
-            </StaffFormSheet>
-          )}
+                <SheetTooltip
+                  buttonClassName={
+                    !hasPermission("staff", "canEdit") ? "ml-5" : undefined
+                  }
+                  content="Editar cuenta"
+                >
+                  <PenSquare className="size-5" />
+                </SheetTooltip>
+              </StaffFormSheet>
+            )}
 
-          {hasPermission("staff", "canDelete") && (
-            <TooltipWrapper content="Delete Staff">
-              <Button
-                onClick={() => deleteStaff(row.original.id)}
-                variant="ghost"
-                size="icon"
-                className="text-foreground"
+            {hasPermission("staff", "canDelete") && (
+              <TableActionAlertDialog
+                title={`Delete ${row.original.name}?`}
+                description="This action cannot be undone. This will permanently delete the staff and associated data from the database."
+                tooltipContent="Delete Staff"
+                actionButtonText="Delete Staff"
+                toastSuccessMessage={`Staff "${row.original.name}" deleted successfully!`}
+                queryKey="staff"
+                action={() => deleteStaff(row.original.id)}
               >
                 <Trash2 className="size-5" />
-              </Button>
-            </TooltipWrapper>
+              </TableActionAlertDialog>
+            )}
+          </div>
+        );
+      },
+    });
 
-            // <TableActionAlertDialog
-            //   title={`Delete ${row.original.name}?`}
-            //   description="This action cannot be undone. This will permanently delete the staff and associated data from the database."
-            //   tooltipContent="Delete Staff"
-            //   actionButtonText="Delete Staff"
-            //   toastSuccessMessage={`Staff "${row.original.name}" deleted successfully!`}
-            //   queryKey="staff"
-            //   action={() => deleteStaff(row.original.id)}
-            // >
-            //   <Trash2 className="size-5" />
-            // </TableActionAlertDialog>
-          )}
-        </div>
-      );
-    },
-  });
-
-  return columns;
+    return columns;
+  }
 };
 
 export const skeletonColumns: SkeletonColumn[] = [
@@ -255,10 +229,6 @@ export const skeletonColumns: SkeletonColumn[] = [
   {
     header: "status",
     cell: <Skeleton className="w-24 h-8" />,
-  },
-  {
-    header: "published",
-    cell: <Skeleton className="w-16 h-10" />,
   },
   {
     header: "actions",

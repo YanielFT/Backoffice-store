@@ -46,7 +46,7 @@ export default function SignupForm() {
       return res.data;
     },
     onSuccess: (data) => {
-      toast.success("Registro completado!", {
+      toast.success("¡Cuenta creada exitosamente!", {
         description:
           data?.message ||
           "Por favor, revisa tu correo electrónico para verificar tu cuenta.",

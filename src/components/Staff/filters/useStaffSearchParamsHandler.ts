@@ -29,11 +29,6 @@ export default function useStaffSearchParamsHandler() {
     StaffRolesDropdown[] | undefined
   >([]);
 
-  useEffect(() => {
-    setSearchValue(searchParam);
-    setRole(roleParam || "all");
-  }, [searchParam, roleParam]);
-
   const updateParams = useCallback(
     (params: Record<string, ParamValue>) => {
       const newParams = new URLSearchParams(searchParams.toString());
@@ -60,6 +55,11 @@ export default function useStaffSearchParamsHandler() {
     });
   }, 300);
 
+  useEffect(() => {
+    setSearchValue(searchParam);
+    setRole(roleParam || "all");
+  }, [searchParam, roleParam]);
+
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
     setSearchValue(value);
@@ -85,8 +85,8 @@ export default function useStaffSearchParamsHandler() {
   }, [updateParams]);
 
   const handleReset = () => {
-    setSearchValue("");
     setRole("all");
+    setSearchValue("");
     router.replace(pathname, { scroll: false });
   };
 
@@ -103,7 +103,9 @@ export default function useStaffSearchParamsHandler() {
 
     if (roleParam && roleParam !== "all") {
       const matchedRole = staffRoles?.find((r) => r.name === roleParam);
-      const roleDisplayName = matchedRole ? matchedRole.display_name : roleParam;
+      const roleDisplayName = matchedRole
+        ? matchedRole.display_name
+        : roleParam;
       filters.push({
         id: "role",
         label: `Rol: ${roleDisplayName}`,
@@ -112,7 +114,13 @@ export default function useStaffSearchParamsHandler() {
     }
 
     setActiveFilters(filters);
-  }, [searchParam, roleParam, staffRoles, handleRemoveSearch, handleRemoveRole]);
+  }, [
+    searchParam,
+    roleParam,
+    staffRoles,
+    handleRemoveSearch,
+    handleRemoveRole,
+  ]);
 
   return {
     searchValue,

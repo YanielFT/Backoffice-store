@@ -36,8 +36,8 @@ export default function DataTable<TData>({
 }: DataTableProps<TData>) {
   const updateQueryString = useUpdateQueryString({ scroll: false });
   const paginationButtons = getPaginationButtons({
-    totalPages: pagination.pages,
-    currentPage: pagination.current,
+    totalPages: pagination?.pages ?? 0,
+    currentPage: pagination?.current ?? 1,
   });
 
   const handlePaginationButton = (page: number) => {
@@ -72,9 +72,9 @@ export default function DataTable<TData>({
                     {header.isPlaceholder
                       ? null
                       : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )}
                   </TableHead>
                 );
               })}
@@ -103,7 +103,7 @@ export default function DataTable<TData>({
                 colSpan={table.options.columns.length}
                 className="h-32 text-center"
               >
-                No results.
+                No hay resultado.
               </TableCell>
             </TableRow>
           )}
@@ -111,17 +111,17 @@ export default function DataTable<TData>({
       </Table>
 
       {/* pagination */}
-      {pagination.items > 0 && (
-        <div className="flex flex-col md:flex-row items-center justify-between gap-3.5 p-4 bg-popover text-muted-foreground">
-          <Typography className="text-sm flex-shrink-0 uppercase font-medium">
-            Showing{" "}
+      {pagination?.items > 0 && (
+        <div className="flex-1 flex flex-col md:flex-row items-center justify-between gap-3.5 p-4 bg-popover text-muted-foreground">
+          <Typography className="text-sm flex-shrink-0 font-medium">
+            Mostrando{" "}
             {Math.max((pagination.current - 1) * pagination.limit + 1, 1)} to{" "}
             {Math.min(pagination.current * pagination.limit, pagination.items)}{" "}
-            of {pagination.items}
+            de {pagination.items}
           </Typography>
 
           <Pagination>
-            <PaginationContent className="flex-wrap">
+            <PaginationContent className="flex-1 justify-end items-end">
               <PaginationItem>
                 <PaginationPrevious
                   onClick={pagination.prev ? handlePaginationPrev : undefined}
@@ -149,6 +149,7 @@ export default function DataTable<TData>({
                 <PaginationNext
                   onClick={pagination.next ? handlePaginationNext : undefined}
                   aria-disabled={!pagination.next}
+
                   className={!pagination.next ? "pointer-events-none opacity-50" : ""}
                 />
               </PaginationItem>

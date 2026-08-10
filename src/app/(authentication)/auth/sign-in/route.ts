@@ -30,7 +30,9 @@ export async function POST(request: Request) {
 
   // If there is an error during sign-in, return a JSON response with the error message and a 401 status.
   if (error || !data.user) {
-    const isUnconfirmed = error?.message?.toLowerCase().includes("email not confirmed");
+    const isUnconfirmed = error?.message
+      ?.toLowerCase()
+      .includes("email not confirmed");
 
     if (isUnconfirmed) {
       return NextResponse.json(
@@ -41,7 +43,7 @@ export async function POST(request: Request) {
           },
           requiresEmailVerification: true,
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -71,7 +73,7 @@ export async function POST(request: Request) {
             "Tu cuenta está pendiente de activación. Un administrador debe aprobar tu cuenta y asignarte un rol antes de poder ingresar.",
         },
       },
-      { status: 403 }
+      { status: 403 },
     );
   }
 
@@ -84,7 +86,7 @@ export async function POST(request: Request) {
             "Tu cuenta se encuentra desactivada. Contacta con el administrador.",
         },
       },
-      { status: 403 }
+      { status: 403 },
     );
   }
 
@@ -96,7 +98,7 @@ export async function POST(request: Request) {
           email: "No tienes permisos para acceder. Tu cuenta no está activa.",
         },
       },
-      { status: 403 }
+      { status: 403 },
     );
   }
 

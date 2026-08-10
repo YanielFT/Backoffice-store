@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function StaffPage() {
   return (
     <section>
-      <PageTitle>Todo el personal</PageTitle>
+      <PageTitle>personal</PageTitle>
 
       <StaffFilters />
       <AllStaff />

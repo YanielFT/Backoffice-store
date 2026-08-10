@@ -56,7 +56,7 @@ export default function StaffFilters() {
         <div className="flex-1">
           <div className="flex flex-col md:flex-row gap-4 lg:gap-6">
             <Input
-              type="search"
+              type="text"
               placeholder="Buscar por nombre, correo electrónico o número"
               className="h-12 md:w-[30rem]"
               value={searchValue}

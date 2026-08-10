@@ -33,7 +33,23 @@ export async function fetchStaff(
   }
 
   if (role) {
-    query = query.eq("staff_user_roles.staff_roles.name", role);
+    // Pre-query: get the IDs of staff that have the requested role.
+    // Using !inner here is fine because we only need the IDs, not the full role data.
+    const { data: matches, error } = await client
+      .from("staff_user_roles")
+      .select("staff_id, staff_roles!inner(name)")
+      .eq("staff_roles.name", role);
+
+    if (error) throw new Error(error.message);
+
+    const staffIds = (matches ?? []).map((m) => m.staff_id);
+
+    // If no staff match the role, return an empty result immediately.
+    if (staffIds.length === 0) {
+      return { data: [], items: 0, pages: 0, current: page, prev: null, next: null };
+    }
+
+    query = query.in("id", staffIds);
   }
 
   query = query.order("created_at", { ascending: false });

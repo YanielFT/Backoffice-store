@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { createServerActionClient } from "@/lib/supabase/server-action";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { ServerActionResponse } from "@/types/server-action";
 
 export async function deleteStaff(
@@ -34,6 +35,19 @@ export async function deleteStaff(
       if (storageError) {
         console.error("Failed to delete staff image:", storageError);
       }
+    }
+  }
+
+  const adminClient = createAdminClient();
+
+  if (adminClient) {
+    const { error: authError } = await adminClient.auth.admin.deleteUser(
+      staffId
+    );
+
+    if (authError) {
+      console.error("Failed to delete user from auth.users:", authError);
+      return { dbError: "Could not delete user from Auth." };
     }
   }
 

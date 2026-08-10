@@ -7,7 +7,7 @@ import { ServerActionResponse } from "@/types/server-action";
 
 export async function updateStaffStatus(
   staffId: string,
-  newStatus: "pending" | "active" | "disabled"
+  newStatus: "pending" | "active" | "disabled",
 ): Promise<ServerActionResponse> {
   const supabase = createServerActionClient();
 
