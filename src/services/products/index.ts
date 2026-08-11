@@ -20,7 +20,7 @@ export async function fetchProducts(
     status,
     published,
     dateSort,
-  }: FetchProductsParams
+  }: FetchProductsParams,
 ): Promise<FetchProductsResponse> {
   const selectQuery = `
     *,
@@ -77,7 +77,7 @@ export async function fetchProducts(
 
 export async function fetchProductDetails(
   client: SupabaseClient<Database>,
-  { slug }: { slug: string }
+  { slug }: { slug: string },
 ) {
   const selectQuery = `
     id,
@@ -93,6 +93,7 @@ export async function fetchProductDetails(
     sku,
     categories(name)
   `;
+  console.log(slug);
 
   const { data, error } = await client
     .from("products")

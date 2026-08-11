@@ -6,9 +6,9 @@ import { createServerActionClient } from "@/lib/supabase/server-action";
 import { ServerActionResponse } from "@/types/server-action";
 
 export async function deleteProduct(
-  productId: string
+  productId: string,
 ): Promise<ServerActionResponse> {
-  const supabase = createServerActionClient();
+  const supabase = await createServerActionClient();
 
   const { data: productData, error: fetchError } = await supabase
     .from("products")

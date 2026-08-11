@@ -10,7 +10,7 @@ export default function Products() {
   const [rowSelection, setRowSelection] = useState({});
 
   return (
-    <Fragment>
+    <>
       <CouponActions
         rowSelection={rowSelection}
         setRowSelection={setRowSelection}
@@ -20,6 +20,6 @@ export default function Products() {
         rowSelection={rowSelection}
         setRowSelection={setRowSelection}
       />
-    </Fragment>
+    </>
   );
 }

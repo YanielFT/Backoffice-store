@@ -13,16 +13,17 @@ import { fetchProductDetails } from "@/services/products";
 import { createServerClient } from "@/lib/supabase/server";
 
 type PageParams = {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 };
 
 export async function generateMetadata({
-  params: { slug },
+  params,
 }: PageParams): Promise<Metadata> {
   try {
     const supabase = await createServerClient();
+    const { slug } = await params;
     const { product } = await fetchProductDetails(supabase, {
       slug,
     });
@@ -33,9 +34,11 @@ export async function generateMetadata({
   }
 }
 
-export default async function ProductDetails({ params: { slug } }: PageParams) {
+export default async function ProductDetails({ params }: PageParams) {
   try {
     const supabase = await createServerClient();
+    const { slug } = await params;
+
     const { product } = await fetchProductDetails(supabase, {
       slug,
     });
@@ -65,7 +68,7 @@ export default async function ProductDetails({ params: { slug } }: PageParams) {
               <Badge
                 variant={
                   ProductBadgeVariants[
-                    product.stock > 0 ? "selling" : "out-of-stock"
+                  product.stock > 0 ? "selling" : "out-of-stock"
                   ]
                 }
                 className="flex-shrink-0 text-xs"

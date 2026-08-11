@@ -3,7 +3,7 @@
 import { SheetTrigger } from "@/components/ui/sheet";
 import { editProduct } from "@/actions/products/editProduct";
 import { ProductDetails } from "@/services/products/types";
-import ProductFormSheet from "../../_components/form/ProductFormSheet";
+import ProductFormSheet from "../../../../../components/Products/form/ProductFormSheet";
 
 import { useAuthorization } from "@/hooks/use-authorization";
 

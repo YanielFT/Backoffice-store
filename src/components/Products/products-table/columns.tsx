@@ -86,9 +86,9 @@ export const getColumns = ({
         return (
           <Badge
             variant={ProductBadgeVariants[status]}
-            className="flex-shrink-0 text-xs"
+            className="shrink-0 text-xs"
           >
-            {status === "selling" ? "Selling" : "Out of stock"}
+            {status === "selling" ? "Vendiendo" : "Fuera de stock"}
           </Badge>
         );
       },
@@ -96,7 +96,7 @@ export const getColumns = ({
     {
       header: "view",
       cell: ({ row }) => (
-        <Button size="icon" asChild variant="ghost" className="text-foreground">
+        <Button size="icon" variant="ghost" className="text-foreground">
           <Link href={`/products/${row.original.slug}`}>
             <ZoomIn className="size-5" />
           </Link>

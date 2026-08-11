@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Fragment } from "react";
+import { useState } from "react";
 
 import ProductActions from "./ProductActions";
 import ProductFilters from "./ProductFilters";
@@ -10,7 +10,7 @@ export default function Products() {
   const [rowSelection, setRowSelection] = useState({});
 
   return (
-    <Fragment>
+    <>
       <ProductActions
         rowSelection={rowSelection}
         setRowSelection={setRowSelection}
@@ -20,6 +20,6 @@ export default function Products() {
         rowSelection={rowSelection}
         setRowSelection={setRowSelection}
       />
-    </Fragment>
+    </>
   );
 }

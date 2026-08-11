@@ -21,10 +21,10 @@ export default function CategoryTitle() {
             <div className="flex flex-col sm:flex-row gap-4 sm:justify-end sm:items-end">
               {hasPermission("categories", "canCreate") && (
                 <CategoryFormSheet
-                  title="Add Category"
-                  description="Add product category and necessary information here"
-                  submitButtonText="Add Category"
-                  actionVerb="added"
+                  title="Agregar catergoría"
+                  description="Agregar categoría con su necesaria información"
+                  submitButtonText="Agregar categoría"
+                  actionVerb="Agregar"
                   action={addCategory}
                 >
                   <SheetTrigger asChild>

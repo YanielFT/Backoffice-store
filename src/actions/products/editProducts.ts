@@ -3,15 +3,15 @@
 import { revalidatePath } from "next/cache";
 
 import { createServerActionClient } from "@/lib/supabase/server-action";
-import { productBulkFormSchema } from "@/app/(dashboard)/products/_components/form/schema";
+import { productBulkFormSchema } from "@/components/Products/form/schema";
 import { formatValidationErrors } from "@/helpers/formatValidationErrors";
 import { VServerActionResponse } from "@/types/server-action";
 
 export async function editProducts(
   productIds: string[],
-  formData: FormData
+  formData: FormData,
 ): Promise<VServerActionResponse> {
-  const supabase = createServerActionClient();
+  const supabase = await createServerActionClient();
 
   const parsedData = productBulkFormSchema.safeParse({
     category:
@@ -25,7 +25,7 @@ export async function editProducts(
   if (!parsedData.success) {
     return {
       validationErrors: formatValidationErrors(
-        parsedData.error.flatten().fieldErrors
+        parsedData.error.flatten().fieldErrors,
       ),
     };
   }

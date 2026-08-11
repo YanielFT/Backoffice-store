@@ -1,7 +1,9 @@
 import { Metadata } from "next";
 
 import PageTitle from "@/components/shared/PageTitle";
-import Products from "./_components";
+import Products from "@/components/Products";
+
+
 
 export const metadata: Metadata = {
   title: "Products",
