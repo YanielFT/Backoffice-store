@@ -17,44 +17,106 @@ import { editCategory } from "@/actions/categories/editCategory";
 import { deleteCategory } from "@/actions/categories/deleteCategory";
 import { toggleCategoryPublishedStatus } from "@/actions/categories/toggleCategoryStatus";
 import { HasPermission } from "@/hooks/use-authorization";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
 
 export const getColumns = ({
   hasPermission,
 }: {
   hasPermission: HasPermission;
 }) => {
-  const columns: ColumnDef<Category>[] = [
-    {
-      header: "icon",
-      cell: ({ row }) => (
-        <ImagePlaceholder
-          src={row.original.image_url}
-          alt={row.original.name}
-          width={32}
-          height={32}
-          className="size-8 rounded-full"
+  const columns: ColumnDef<Category>[] = [];
+
+  if (
+    hasPermission("categories", "canDelete") ||
+    hasPermission("categories", "canEdit")
+  ) {
+    columns.push({
+      id: "select",
+      size: 50,
+      header: ({ table }) => (
+        <Checkbox
+          checked={
+            table.getIsAllPageRowsSelected() ||
+            (table.getIsSomePageRowsSelected() && "indeterminate")
+          }
+          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+          aria-label="Select all"
         />
       ),
-    },
-    {
-      header: "name",
-      cell: ({ row }) => row.original.name,
-    },
-    {
-      header: "description",
       cell: ({ row }) => (
-        <Typography className="block max-w-md xl:max-w-lg truncate">
-          {row.original.description}
-        </Typography>
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
+          aria-label="Select row"
+        />
+      ),
+    });
+  }
+
+  columns.push(
+    {
+      header: "foto",
+      size: 100,
+      meta: { className: "w-px text-center" },
+      cell: ({ row }) => (
+        <div className="flex justify-center">
+          <HoverCard>
+            <HoverCardTrigger asChild>
+              <div className="cursor-pointer">
+                <ImagePlaceholder
+                  src={row.original.image_url}
+                  alt={row.original.name}
+                  width={96}
+                  height={96}
+                  containerClassName="size-16"
+                  skeletonClassName="size-16 rounded-md"
+                  className="size-16 rounded-md object-cover"
+                />
+              </div>
+            </HoverCardTrigger>
+            <HoverCardContent side="right" className="w-auto p-2">
+              <div className="flex flex-col items-center gap-2">
+                <ImagePlaceholder
+                  src={row.original.image_url}
+                  alt={row.original.name}
+                  width={256}
+                  height={256}
+                  containerClassName="size-64"
+                  skeletonClassName="size-64 rounded-md"
+                  className="size-64 rounded-md object-cover"
+                />
+                <span className="text-xs font-medium text-muted-foreground">
+                  {row.original.name}
+                </span>
+              </div>
+            </HoverCardContent>
+          </HoverCard>
+        </div>
       ),
     },
-  ];
+    {
+      header: "nombre",
+      size: 300,
+      cell: ({ row }) => (
+        <span className="font-medium">
+          {row.original.name}
+        </span>
+      ),
+    }
+  );
 
   if (hasPermission("categories", "canTogglePublished")) {
-    columns.splice(4, 0, {
-      header: "published",
+    columns.push({
+      meta: { className: "w-px text-center" },
+      id: "published",
+      header: "publicado",
+      size: 20,
       cell: ({ row }) => (
-        <div className="pl-5">
+        <div className="flex justify-center">
           <TableSwitch
             checked={row.original.published}
             toastSuccessMessage="Category status updated successfully."
@@ -75,32 +137,14 @@ export const getColumns = ({
     hasPermission("categories", "canDelete") ||
     hasPermission("categories", "canEdit")
   ) {
-    columns.splice(0, 0, {
-      id: "select",
-      header: ({ table }) => (
-        <Checkbox
-          checked={
-            table.getIsAllPageRowsSelected() ||
-            (table.getIsSomePageRowsSelected() && "indeterminate")
-          }
-          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          aria-label="Select all"
-        />
-      ),
-      cell: ({ row }) => (
-        <Checkbox
-          checked={row.getIsSelected()}
-          onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label="Select row"
-        />
-      ),
-    });
-
-    columns.splice(5, 0, {
-      header: "actions",
+    columns.push({
+      header: "acciones",
+      id: "actions",
+      size: 20,
+      meta: { className: "w-px text-center" },
       cell: ({ row }) => {
         return (
-          <div className="flex items-center gap-1">
+          <div className="flex items-center justify-center gap-1">
             {hasPermission("categories", "canEdit") && (
               <CategoryFormSheet
                 key={row.original.id}
@@ -151,23 +195,23 @@ export const skeletonColumns: SkeletonColumn[] = [
     cell: <Skeleton className="size-4 rounded-sm" />,
   },
   {
-    header: "icon",
-    cell: <Skeleton className="w-8 h-8 rounded-full" />,
+    header: "foto",
+    cell: <Skeleton className="size-16 rounded-md" />,
   },
   {
-    header: "name",
-    cell: <Skeleton className="w-20 h-8" />,
+    header: "nombre",
+    cell: <Skeleton className="w-80 h-8" />,
   },
+  // {
+  //   header: "description",
+  //   cell: <Skeleton className="w-[32rem] h-8" />,
+  // },
   {
-    header: "description",
-    cell: <Skeleton className="w-[32rem] h-8" />,
-  },
-  {
-    header: "published",
+    header: "publicado",
     cell: <Skeleton className="w-16 h-10" />,
   },
   {
-    header: "actions",
+    header: "acciones",
     cell: <Skeleton className="w-20 h-8" />,
   },
 ];

@@ -173,7 +173,7 @@ export default function CategoryFormSheet({
               </FormSheetBody>
 
               <FormSheetFooter>
-                <FormSubmitButton isPending={isPending} className="w-full">
+                <FormSubmitButton isPending={isPending}>
                   {submitButtonText}
                 </FormSubmitButton>
               </FormSheetFooter>

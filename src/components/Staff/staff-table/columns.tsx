@@ -33,12 +33,6 @@ import { updateStaffStatus } from "@/actions/staff/toggleStaffStatus";
 import { HasPermission, IsSelf } from "@/hooks/use-authorization";
 import { useQueryClient } from "@tanstack/react-query";
 
-const handleDemoDelete = () => {
-  toast.error("Sorry, this feature is not allowed in demo mode", {
-    position: "top-center",
-  });
-};
-
 export const getColumns = ({
   hasPermission,
   isSelf,

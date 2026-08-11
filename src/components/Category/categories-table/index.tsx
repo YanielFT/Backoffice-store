@@ -26,7 +26,7 @@ export default function AllCategories({
     data: categories,
     isLoading,
     isError,
-    refetch,
+    refetch
   } = useQuery({
     queryKey: ["categories", page, limit, search, published],
     queryFn: () =>

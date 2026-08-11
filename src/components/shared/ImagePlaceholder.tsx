@@ -25,7 +25,7 @@ export function ImagePlaceholder({
       <Image
         {...imageProps}
         alt={alt}
-        className={cn("object-cover", !isLoaded && "opacity-0", className)}
+        className={cn("object-cover w-full h-full", !isLoaded && "opacity-0", className)}
         onLoad={() => setIsLoaded(true)}
       />
 

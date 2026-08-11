@@ -23,6 +23,7 @@ import Typography from "@/components/ui/typography";
 import { Pagination as PaginationType } from "@/types/pagination";
 import { useUpdateQueryString } from "@/hooks/use-update-query-string";
 import { getPaginationButtons } from "@/helpers/getPaginationButtons";
+import { cn } from "@/lib/utils";
 
 interface DataTableProps<TData> {
   table: TableType<TData>;
@@ -63,10 +64,18 @@ export default function DataTable<TData>({
           {table?.getHeaderGroups?.()?.map((headerGroup) => (
             <TableRow key={headerGroup.id} className="hover:bg-transparent">
               {headerGroup.headers.map((header) => {
+                const meta = header.column.columnDef.meta as any
                 return (
                   <TableHead
                     key={header.id}
-                    className="uppercase whitespace-nowrap"
+                    className={cn(
+                      "uppercase whitespace-nowrap",
+                      meta?.className,
+                      meta?.headerClassName
+                    )}
+                    style={{
+                      width: header.getSize(),
+                    }}
                   >
                     {header.isPlaceholder
                       ? null
@@ -89,11 +98,26 @@ export default function DataTable<TData>({
                 data-state={row.getIsSelected() && "selected"}
                 className="hover:bg-transparent"
               >
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id} className="whitespace-nowrap">
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
+                {row.getVisibleCells().map((cell) => {
+                  const meta = cell.column.columnDef.meta as
+                    | { className?: string; cellClassName?: string }
+                    | undefined;
+                  return (
+                    <TableCell
+                      key={cell.id}
+                      className={cn(
+                        "whitespace-nowrap",
+                        meta?.className,
+                        meta?.cellClassName
+                      )}
+                      style={{
+                        width: cell.column.getSize(),
+                      }}
+                    >
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
+                  )
+                })}
               </TableRow>
             ))
           ) : (
@@ -123,9 +147,11 @@ export default function DataTable<TData>({
             <PaginationContent className="flex-1 justify-center items-center sm:justify-end ">
               <PaginationItem>
                 <PaginationPrevious
+                  size="sm"
                   onClick={pagination.prev ? handlePaginationPrev : undefined}
                   aria-disabled={!pagination.prev}
                   className={!pagination.prev ? "pointer-events-none opacity-50" : ""}
+                  text="Anterior"
                 />
               </PaginationItem>
 
@@ -135,8 +161,10 @@ export default function DataTable<TData>({
                     <PaginationEllipsis />
                   ) : (
                     <PaginationLink
+                      size="sm"
                       onClick={() => handlePaginationButton(page)}
                       isActive={page === pagination.current}
+
                     >
                       {page}
                     </PaginationLink>
@@ -146,9 +174,10 @@ export default function DataTable<TData>({
 
               <PaginationItem>
                 <PaginationNext
+                  size="sm"
                   onClick={pagination.next ? handlePaginationNext : undefined}
                   aria-disabled={!pagination.next}
-
+                  text="Siguiente"
                   className={!pagination.next ? "pointer-events-none opacity-50" : ""}
                 />
               </PaginationItem>

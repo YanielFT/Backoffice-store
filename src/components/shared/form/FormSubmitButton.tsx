@@ -6,6 +6,7 @@ import { Button, ButtonProps } from "@/components/ui/button";
 interface Props extends ButtonProps {
   isPending: boolean;
   children: React.ReactNode;
+  className?: string;
 }
 
 export function FormSubmitButton({

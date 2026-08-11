@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import AllCategories from "./categories-table";
-import CategoryActions from "./CategoryActions";
+import CategoryTitle from "./CategoryTitle";
 import CategoryFilters from "./CategoryFilters";
 
 export default function Categories() {
@@ -11,11 +11,9 @@ export default function Categories() {
 
   return (
     <>
-      <CategoryActions
-        rowSelection={rowSelection}
-        setRowSelection={setRowSelection}
-      />
-      <CategoryFilters />
+      <CategoryTitle />
+      <CategoryFilters rowSelection={rowSelection}
+        setRowSelection={setRowSelection} />
       <AllCategories
         rowSelection={rowSelection}
         setRowSelection={setRowSelection}

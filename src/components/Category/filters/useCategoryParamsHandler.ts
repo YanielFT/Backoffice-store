@@ -63,8 +63,6 @@ export default function useCategoryParamsHandler() {
   };
 
   const handlePublishedChange = (selectedPublished: string) => {
-    console.log(selectedPublished);
-
     setPublished(selectedPublished);
     updateParams({
       published: selectedPublished === "all" ? null : selectedPublished,
@@ -77,9 +75,9 @@ export default function useCategoryParamsHandler() {
     updateParams({ search: null, page: 1 });
   }, [updateParams]);
 
-  const handleRemoveRole = useCallback(() => {
+  const handleRemovePublished = useCallback(() => {
     setPublished("all");
-    updateParams({ role: null, page: 1 });
+    updateParams({ published: null, page: 1 });
   }, [updateParams]);
 
   const handleReset = () => {
@@ -105,12 +103,12 @@ export default function useCategoryParamsHandler() {
       filters.push({
         id: "published",
         label: `Publicado: ${publishedLabel}`,
-        onRemove: handleRemoveRole,
+        onRemove: handleRemovePublished,
       });
     }
 
     setActiveFilters(filters);
-  }, [searchParam, publishedParam, handleRemoveSearch, handleRemoveRole]);
+  }, [searchParam, publishedParam, handleRemoveSearch, handleRemovePublished]);
 
   return {
     searchValue,

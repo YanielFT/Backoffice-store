@@ -24,7 +24,7 @@ type FormSheetHeaderProps = {
 };
 
 export const FormSheetHeader = ({ children }: FormSheetHeaderProps) => (
-  <SheetHeader className="flex-shrink-0 flex-row gap-4 justify-between text-left bg-background p-6 border-b">
+  <SheetHeader className="shrink-0 flex-row gap-4 justify-between text-left bg-background p-6 border-b">
     {children}
   </SheetHeader>
 );
@@ -34,17 +34,17 @@ type FormSheetFooterProps = {
 };
 
 export const FormSheetFooter = ({ children }: FormSheetFooterProps) => (
-  <SheetFooter className="flex-shrink-0 gap-4 bg-background pt-2 border-t sm:flex-row-reverse">
-    {children}
-
+  <SheetFooter className="flex items-end justify-end gap-4 bg-background pt-2 border-t">
     <SheetClose asChild>
       <Button
         variant="secondary"
         size="lg"
-        className="w-full hidden sm:inline-flex"
+        className="hidden sm:inline-flex"
       >
-        Cancel
+        Cancelar
       </Button>
     </SheetClose>
+    {children}
+
   </SheetFooter>
 );

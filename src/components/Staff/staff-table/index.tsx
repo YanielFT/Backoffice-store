@@ -31,11 +31,9 @@ export default function AllStaff() {
     placeholderData: keepPreviousData,
   });
 
-  console.log(staff);
-
 
   if (isLoading)
-    return <TableSkeleton perPage={limit ?? 15} columns={skeletonColumns} />;
+    return <TableSkeleton perPage={limit ?? 5} columns={skeletonColumns} />;
 
   if (isError)
     return (

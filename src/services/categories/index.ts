@@ -16,10 +16,10 @@ export async function fetchCategories(
   let query = client.from("categories").select("*", { count: "exact" });
 
   if (search) {
-    query = query.ilike("name", `%${search}%`);
+    query = query.or(`name.ilike.%${search}%,description.ilike.%${search}%`);
   }
 
-  if (published) {
+  if (published !== undefined) {
     query = query.eq("published", published);
   }
 
@@ -33,6 +33,7 @@ export async function fetchCategories(
       query,
     },
   );
+  console.log(paginatedCategories);
 
   return paginatedCategories;
 }

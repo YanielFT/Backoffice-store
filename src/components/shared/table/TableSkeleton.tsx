@@ -14,7 +14,7 @@ type Props = {
   perPage?: number;
 };
 
-export default function TableSkeleton({ columns, perPage = 10 }: Props) {
+export default function TableSkeleton({ columns, perPage = 5 }: Props) {
   return (
     <div className="rounded-md border overflow-hidden">
       <Table>
