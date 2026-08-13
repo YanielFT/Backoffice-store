@@ -12,17 +12,17 @@ type Props = {
   children: React.ReactNode;
 };
 
-export async function EditProductSheet({ product, children }: Props) {
+export function EditProductSheet({ product, children }: Props) {
   const { hasPermission } = useAuthorization();
 
   if (!hasPermission("products", "canEdit")) return null;
 
   return (
     <ProductFormSheet
-      title="Update Products"
-      description="Update necessary product information here"
-      submitButtonText="Update Product"
-      actionVerb="updated"
+      title="Modificar Producto"
+      description="Modifique la información necesaria del producto"
+      submitButtonText="Modificar Producto"
+      actionVerb="Modificado"
       initialData={{
         name: product.name,
         description: product.description ?? "",

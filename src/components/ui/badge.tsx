@@ -18,7 +18,7 @@ const badgeVariants = cva(
         success:
           "border-1 border-green-600 text-green-600 dark:bg-green-600 dark:text-green-200 print:!bg-green-200 print:!text-green-600 group-[.light-only]:bg-green-200 group-[.light-only]:text-green-600",
         warning:
-          "border-transparent bg-yellow-200 text-yellow-600 dark:bg-yellow-600 dark:text-yellow-200 print:!bg-yellow-200 print:!text-yellow-600 group-[.light-only]:bg-yellow-200 group-[.light-only]:text-yellow-600",
+          "border-1 border-yellow-200 text-yellow-600 dark:bg-yellow-600 dark:text-yellow-200 print:!bg-yellow-200 print:!text-yellow-600 group-[.light-only]:bg-yellow-200 group-[.light-only]:text-yellow-600",
         processing:
           "border-transparent bg-blue-200 text-blue-600 dark:bg-blue-600 dark:text-blue-200 print:!bg-blue-200 print:!text-blue-600 group-[.light-only]:bg-blue-200 group-[.light-only]:text-blue-600",
       },

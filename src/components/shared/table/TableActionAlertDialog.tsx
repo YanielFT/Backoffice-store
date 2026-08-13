@@ -1,4 +1,4 @@
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
@@ -22,7 +22,9 @@ type Props = {
   actionButtonText: string;
   toastSuccessMessage: string;
   queryKey: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
+  openDialog?: boolean;
+  setOpenDialog?: (_: boolean) => void;
   action: () => Promise<ServerActionResponse>;
 };
 
@@ -34,6 +36,8 @@ export function TableActionAlertDialog({
   toastSuccessMessage,
   queryKey,
   children,
+  openDialog = false,
+  setOpenDialog,
   action,
 }: Props) {
   const queryClient = useQueryClient();
@@ -50,15 +54,27 @@ export function TableActionAlertDialog({
         toast.success(toastSuccessMessage, { position: "top-center" });
         queryClient.invalidateQueries({ queryKey: [queryKey] });
         setIsDialogOpen(false);
+        setOpenDialog?.(false);
       }
     });
   };
+  useEffect(() => {
+    setIsDialogOpen(openDialog)
+  }, [openDialog])
+
+  const handleDialogOpenChange = (open: boolean) => {
+    setIsDialogOpen(open);
+    setOpenDialog?.(open);
+  };
 
   return (
-    <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-      <AlertDialogTooltip content={tooltipContent}>
-        {children}
-      </AlertDialogTooltip>
+    <AlertDialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
+      {
+        children && <AlertDialogTooltip content={tooltipContent}>
+          {children}
+        </AlertDialogTooltip>
+      }
+
 
       <AlertDialogContent>
         <AlertDialogHeader className="mb-4">

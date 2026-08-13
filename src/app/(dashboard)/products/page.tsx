@@ -12,8 +12,6 @@ export const metadata: Metadata = {
 export default async function ProductsPage() {
   return (
     <section>
-      <PageTitle>Products</PageTitle>
-
       <Products />
     </section>
   );

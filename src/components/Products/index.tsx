@@ -2,20 +2,19 @@
 
 import { useState } from "react";
 
-import ProductActions from "./ProductActions";
+
 import ProductFilters from "./ProductFilters";
 import AllProducts from "./products-table";
+import ProductsTitle from "./ProductsTitle";
 
 export default function Products() {
   const [rowSelection, setRowSelection] = useState({});
 
   return (
     <>
-      <ProductActions
-        rowSelection={rowSelection}
-        setRowSelection={setRowSelection}
-      />
-      <ProductFilters />
+      <ProductsTitle />
+      <ProductFilters rowSelection={rowSelection}
+        setRowSelection={setRowSelection} />
       <AllProducts
         rowSelection={rowSelection}
         setRowSelection={setRowSelection}

@@ -59,7 +59,7 @@ function FormSlugInput<TFormData extends FieldValues>({
                   className="absolute top-0 right-0 border border-input px-6 h-12 w-24 sm:w-28 grid place-items-center rounded-none rounded-r-md flex-shrink-0"
                   onClick={handleGenerateSlug}
                 >
-                  Generate
+                  Generar
                 </Button>
               </div>
             </FormControl>

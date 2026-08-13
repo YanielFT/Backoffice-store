@@ -15,6 +15,7 @@ export const OrderBadgeVariants: Record<OrderStatus, BadgeVariantProps> = {
 export const ProductBadgeVariants: Record<ProductStatus, BadgeVariantProps> = {
   selling: "success",
   "out-of-stock": "destructive",
+  "low-stock": "warning",
 };
 
 export const CouponBadgeVariants: Record<CouponStatus, BadgeVariantProps> = {

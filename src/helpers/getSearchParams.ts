@@ -13,6 +13,7 @@ type ParamsResponse = {
   method?: string;
   role?: string;
   published?: boolean;
+  sort?: string;
 };
 
 export const getSearchParams = (
@@ -41,6 +42,7 @@ export const getSearchParams = (
   const date = searchParams.get("date") || undefined;
   const startDate = searchParams.get("start-date") || undefined;
   const endDate = searchParams.get("end-date") || undefined;
+  const sort = searchParams.get("sort") || undefined;
 
   const category = getDropdownParam("category");
   const status = getDropdownParam("status");
@@ -61,5 +63,6 @@ export const getSearchParams = (
     method,
     role,
     published,
+    sort,
   };
 };

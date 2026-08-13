@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { ZoomIn, PenSquare, Trash2 } from "lucide-react";
+import { ZoomIn, PenSquare, Trash2, MoreHorizontal, MoreVertical, EyeIcon } from "lucide-react";
 import { ColumnDef } from "@tanstack/react-table";
+
+import { SortableColumnHeader } from "@/components/shared/table/SortableColumnHeader";
 
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +25,10 @@ import { editProduct } from "@/actions/products/editProduct";
 import { deleteProduct } from "@/actions/products/deleteProduct";
 import { toggleProductPublishedStatus } from "@/actions/products/toggleProductStatus";
 import { HasPermission } from "@/hooks/use-authorization";
+import { ActionsMenu } from "@/components/shared/actions/ActionsMenu";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 
 export const getColumns = ({
   hasPermission,
@@ -31,16 +37,44 @@ export const getColumns = ({
 }) => {
   const columns: ColumnDef<Product>[] = [
     {
-      header: "product name",
+      id: "name",
+      accessorKey: "name",
+      header: ({ column }) => (
+        <SortableColumnHeader column={column} label="Nombre" />
+      ),
       cell: ({ row }) => (
         <div className="flex gap-2 items-center">
-          <ImagePlaceholder
-            src={row.original.image_url}
-            alt={row.original.name}
-            width={32}
-            height={32}
-            className="size-8 rounded-full"
-          />
+          <HoverCard>
+            <HoverCardTrigger asChild>
+              <div className="cursor-pointer">
+                <ImagePlaceholder
+                  src={row.original.image_url}
+                  alt={row.original.name}
+                  width={96}
+                  height={96}
+                  containerClassName="size-16"
+                  skeletonClassName="size-16 rounded-md"
+                  className="size-16 rounded-md object-cover"
+                />
+              </div>
+            </HoverCardTrigger>
+            <HoverCardContent side="right" className="w-auto p-2">
+              <div className="flex flex-col items-center gap-2">
+                <ImagePlaceholder
+                  src={row.original.image_url}
+                  alt={row.original.name}
+                  width={400}
+                  height={400}
+                  containerClassName="size-64"
+                  skeletonClassName="size-64"
+                  className="size-64 object-contain"
+                />
+                <span className="text-xs font-medium text-muted-foreground">
+                  {row.original.name}
+                </span>
+              </div>
+            </HoverCardContent>
+          </HoverCard>
 
           <Typography className="capitalize block truncate">
             {row.original.name}
@@ -49,7 +83,11 @@ export const getColumns = ({
       ),
     },
     {
-      header: "category",
+      id: "categories",
+      accessorKey: "categories",
+      header: ({ column }) => (
+        <SortableColumnHeader column={column} label="Categoría" />
+      ),
       cell: ({ row }) => (
         <Typography
           className={cn(
@@ -61,53 +99,56 @@ export const getColumns = ({
         </Typography>
       ),
     },
+    // {
+    //   id: "cost_price",
+    //   accessorKey: "cost_price",
+    //   header: ({ column }) => (
+    //     <SortableColumnHeader column={column} label="Precio de costo" />
+    //   ),
+    //   cell: ({ row }) => {
+    //     return formatAmount(row.original.cost_price);
+    //   },
+    // },
     {
-      header: "price",
-      cell: ({ row }) => {
-        return formatAmount(row.original.cost_price);
-      },
-    },
-    {
-      header: "sale price",
+      id: "selling_price",
+      accessorKey: "selling_price",
+      header: ({ column }) => (
+        <SortableColumnHeader column={column} label="Precio de venta" />
+      ),
       cell: ({ row }) => {
         return formatAmount(row.original.selling_price);
       },
     },
     {
-      header: "stock",
+      id: "stock",
+      accessorKey: "stock",
+      header: ({ column }) => (
+        <SortableColumnHeader column={column} label="Stock" />
+      ),
       cell: ({ row }) => row.original.stock,
     },
     {
-      header: "status",
+      header: "Estado",
       cell: ({ row }) => {
         const stock = row.original.stock;
-        const status = stock > 0 ? "selling" : "out-of-stock";
+        const minStockThreshold = row.original.min_stock_threshold;
+        const status = stock > minStockThreshold ? "selling" : stock === 0 ? "out-of-stock" : "low-stock";
 
         return (
           <Badge
             variant={ProductBadgeVariants[status]}
-            className="shrink-0 text-xs"
+            className="shrink-0 text-xs capitalize"
           >
-            {status === "selling" ? "Vendiendo" : "Fuera de stock"}
+            {status === "selling" ? "En stock" : status === "out-of-stock" ? "Fuera de stock" : "Bajo stock"}
           </Badge>
         );
       },
-    },
-    {
-      header: "view",
-      cell: ({ row }) => (
-        <Button size="icon" variant="ghost" className="text-foreground">
-          <Link href={`/products/${row.original.slug}`}>
-            <ZoomIn className="size-5" />
-          </Link>
-        </Button>
-      ),
     },
   ];
 
   if (hasPermission("products", "canTogglePublished")) {
     columns.splice(7, 0, {
-      header: "published",
+      header: "Publicado",
       cell: ({ row }) => (
         <div className="pl-5">
           <TableSwitch
@@ -152,53 +193,75 @@ export const getColumns = ({
     });
 
     columns.splice(9, 0, {
-      header: "actions",
+      header: "Acciones",
       cell: ({ row }) => {
-        return (
-          <div className="flex items-center gap-1">
-            {hasPermission("products", "canEdit") && (
-              <ProductFormSheet
-                key={row.original.id}
-                title="Update Products"
-                description="Update necessary product information here"
-                submitButtonText="Update Product"
-                actionVerb="updated"
-                initialData={{
-                  name: row.original.name,
-                  description: row.original.description ?? "",
-                  image: row.original.image_url,
-                  sku: row.original.sku,
-                  category: row.original.category_id,
-                  costPrice: row.original.cost_price,
-                  salesPrice: row.original.selling_price,
-                  stock: row.original.stock,
-                  minStockThreshold: row.original.min_stock_threshold,
-                  slug: row.original.slug,
-                }}
-                action={(formData) => editProduct(row.original.id, formData)}
-                previewImage={row.original.image_url}
-              >
-                <SheetTooltip content="Edit Product">
-                  <PenSquare className="size-5" />
-                </SheetTooltip>
-              </ProductFormSheet>
-            )}
+        const [isDialogOpen, setIsDialogOpen] = useState(false);
+        const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+        const router = useRouter();
+        const MENU = [
+          {
+            label: "Detalles",
+            action: () => {
+              router.push(`/products/${row.original.slug}`)
+            },
+            icon: <EyeIcon className="size-5" />
+          },
+          hasPermission("products", "canEdit") && {
+            label: "Editar",
+            action: () => {
+              setIsDialogOpen(true);
+            },
+            icon: <PenSquare className="size-5" />,
+          },
+          hasPermission("products", "canDelete") && {
+            label: "Eliminar",
+            action: () => {
+              setIsDeleteOpen(true);
+            },
+            icon: <Trash2 className="size-5" />,
+          },
 
-            {hasPermission("products", "canDelete") && (
-              <TableActionAlertDialog
-                title={`Delete ${row.original.name}?`}
-                description="This action cannot be undone. This will permanently delete the product and its associated data from the database."
-                tooltipContent="Delete Product"
-                actionButtonText="Delete Product"
-                toastSuccessMessage={`Product "${row.original.name}" deleted successfully!`}
-                queryKey="products"
-                action={() => deleteProduct(row.original.id)}
-              >
-                <Trash2 className="size-5" />
-              </TableActionAlertDialog>
-            )}
-          </div>
-        );
+        ].filter((item) => item !== false);
+
+        return (
+          <>
+            <ActionsMenu menuItems={MENU} />
+            <ProductFormSheet
+              key={row.original.id}
+              title="Update Products"
+              description="Update necessary product information here"
+              submitButtonText="Update Product"
+              actionVerb="updated"
+              initialData={{
+                name: row.original.name,
+                description: row.original.description ?? "",
+                image: row.original.image_url,
+                sku: row.original.sku,
+                category: row.original.category_id,
+                costPrice: row.original.cost_price,
+                salesPrice: row.original.selling_price,
+                stock: row.original.stock,
+                minStockThreshold: row.original.min_stock_threshold,
+                slug: row.original.slug,
+              }}
+              action={(formData) => editProduct(row.original.id, formData)}
+              previewImage={row.original.image_url}
+              openSheet={isDialogOpen}
+              setOpenSheet={setIsDialogOpen}
+            />
+            <TableActionAlertDialog
+              title={`Eliminar ${row.original.name}?`}
+              description="Esta acción no se puede deshacer. Esto eliminará permanentemente el producto y sus datos asociados de la base de datos."
+              tooltipContent="Eliminar Producto"
+              actionButtonText="Eliminar Producto"
+              toastSuccessMessage={`El producto "${row.original.name}" se eliminó correctamente.`}
+              queryKey="products"
+              action={() => deleteProduct(row.original.id)}
+              openDialog={isDeleteOpen}
+              setOpenDialog={setIsDeleteOpen}
+            />
+          </>
+        )
       },
     });
   }
@@ -212,7 +275,7 @@ export const skeletonColumns: SkeletonColumn[] = [
     cell: <Skeleton className="size-4 rounded-sm" />,
   },
   {
-    header: "product name",
+    header: "Nombre",
     cell: (
       <div className="flex gap-2 items-center">
         <Skeleton className="size-8 rounded-full" />
@@ -222,15 +285,11 @@ export const skeletonColumns: SkeletonColumn[] = [
     ),
   },
   {
-    header: "category",
+    header: "Categoría",
     cell: <Skeleton className="w-32 h-8" />,
   },
   {
-    header: "price",
-    cell: <Skeleton className="w-20 h-8" />,
-  },
-  {
-    header: "sale price",
+    header: "Precio",
     cell: <Skeleton className="w-20 h-8" />,
   },
   {
@@ -238,19 +297,15 @@ export const skeletonColumns: SkeletonColumn[] = [
     cell: <Skeleton className="w-20 h-8" />,
   },
   {
-    header: "status",
+    header: "Estado",
     cell: <Skeleton className="w-24 h-8" />,
   },
   {
-    header: "view",
-    cell: <Skeleton className="w-8 h-8" />,
-  },
-  {
-    header: "published",
+    header: "Publicado",
     cell: <Skeleton className="w-16 h-10" />,
   },
   {
-    header: "actions",
+    header: "Acciones",
     cell: <Skeleton className="w-20 h-8" />,
   },
 ];

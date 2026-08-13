@@ -38,7 +38,7 @@ export async function fetchStaff(
     const { data: matches, error } = await client
       .from("staff_user_roles")
       .select("staff_id, staff_roles!inner(name)")
-      .eq("staff_roles.name", role);
+      .eq("staff_roles.name", role as "super_admin" | "admin" | "cashier");
 
     if (error) throw new Error(error.message);
 
@@ -46,7 +46,17 @@ export async function fetchStaff(
 
     // If no staff match the role, return an empty result immediately.
     if (staffIds.length === 0) {
-      return { data: [], items: 0, pages: 0, current: page, prev: null, next: null };
+      return {
+        data: [],
+        pagination: {
+          limit: 0,
+          current: 0,
+          items: 0,
+          pages: 0,
+          prev: null,
+          next: null,
+        },
+      };
     }
 
     query = query.in("id", staffIds);

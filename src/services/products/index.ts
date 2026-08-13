@@ -16,10 +16,9 @@ export async function fetchProducts(
     limit = 10,
     search,
     category,
-    priceSort,
     status,
     published,
-    dateSort,
+    sort,
   }: FetchProductsParams,
 ): Promise<FetchProductsResponse> {
   const selectQuery = `
@@ -52,15 +51,25 @@ export async function fetchProducts(
     query = query.eq("published", published);
   }
 
-  if (priceSort) {
-    query = query.order("selling_price", {
-      ascending: priceSort === "lowest-first",
-    });
-  } else if (dateSort) {
-    const [field, direction] = dateSort.split("-");
-    query = query.order(field === "added" ? "created_at" : "updated_at", {
-      ascending: direction === "asc",
-    });
+  if (sort) {
+    // Column-level sort (from table header clicks) takes precedence
+    const COLUMN_SORT_MAP: Record<string, string> = {
+      name: "name",
+      categories: "categories(name)",
+      cost_price: "cost_price",
+      selling_price: "selling_price",
+      stock: "stock",
+    };
+
+    const lastUnderscore = sort.lastIndexOf("_");
+    const field = sort.slice(0, lastUnderscore);
+    const dir = sort.slice(lastUnderscore + 1);
+    const dbField = COLUMN_SORT_MAP[field];
+    if (dbField && (dir === "asc" || dir === "desc")) {
+      query = query.order(dbField, { ascending: dir === "asc" });
+    } else {
+      query = query.order("created_at", { ascending: false });
+    }
   } else {
     query = query.order("created_at", { ascending: false });
   }

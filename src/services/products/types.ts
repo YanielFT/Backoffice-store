@@ -3,7 +3,7 @@ import { Pagination } from "@/types/pagination";
 
 import { SBCategory } from "../categories/types";
 
-export type ProductStatus = "selling" | "out-of-stock";
+export type ProductStatus = "selling" | "out-of-stock" | "low-stock";
 
 export type SBProduct = Database["public"]["Tables"]["products"]["Row"];
 
@@ -19,10 +19,9 @@ export interface FetchProductsParams {
   limit?: number;
   search?: string;
   category?: string;
-  priceSort?: string;
   status?: string;
   published?: boolean;
-  dateSort?: string;
+  sort?: string;
 }
 
 export interface FetchProductsResponse {

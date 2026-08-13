@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { LogOut } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { FaBagShopping } from "react-icons/fa6";
 
 import { cn } from "@/lib/utils";
 import { navItems } from "@/components/shared/sidebar/navItems";
 import Typography from "@/components/ui/typography";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Sidebar, SidebarContent } from "@/components/ui/sidebar";
 import { useSidebar } from "@/components/ui/sidebar";
 
@@ -42,7 +41,7 @@ export default function AppSidebar() {
                       buttonVariants({ variant: "ghost" }),
                       "relative w-full justify-start px-5 py-4 gap-x-2.5 [&_svg]:size-6 [&_svg]:flex-shrink-0 font-medium text-base focus-visible:bg-accent focus-visible:text-accent-foreground",
                       pathname === navItem.url &&
-                        "bg-accent text-accent-foreground after:content-[''] after:absolute after:top-0 after:left-0 after:h-full after:w-1 after:bg-primary after:rounded-r-lg"
+                      "bg-accent text-accent-foreground after:content-[''] after:absolute after:top-0 after:left-0 after:h-full after:w-1 after:bg-primary after:rounded-r-lg"
                     )}
                   >
                     {navItem.icon} {navItem.title}
@@ -52,7 +51,7 @@ export default function AppSidebar() {
             </ul>
           </div>
 
-          <div className="px-6 py-4 absolute left-0 w-full right-0 bottom-0 border-t">
+          {/* <div className="px-6 py-4 absolute left-0 w-full right-0 bottom-0 border-t">
             <form action="/auth/sign-out" method="post">
               <Button
                 type="submit"
@@ -62,7 +61,7 @@ export default function AppSidebar() {
                 Log out
               </Button>
             </form>
-          </div>
+          </div> */}
         </div>
       </SidebarContent>
     </Sidebar>

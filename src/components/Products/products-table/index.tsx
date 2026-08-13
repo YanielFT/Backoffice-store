@@ -20,7 +20,7 @@ export default function AllProducts({
 }: RowSelectionProps) {
   const { hasPermission } = useAuthorization();
   const columns = getColumns({ hasPermission });
-  const { page, limit, search, category, price, published, status, date } =
+  const { page, limit, search, category, published, status, date, sort } =
     getSearchParams(useSearchParams());
 
   const {
@@ -35,10 +35,9 @@ export default function AllProducts({
       limit,
       search,
       category,
-      price,
       published,
       status,
-      date,
+      sort,
     ],
     queryFn: () =>
       fetchProducts(createBrowserClient(), {
@@ -46,10 +45,9 @@ export default function AllProducts({
         limit,
         search,
         category,
-        priceSort: price,
         status,
         published,
-        dateSort: date,
+        sort,
       }),
     placeholderData: keepPreviousData,
   });
@@ -60,7 +58,7 @@ export default function AllProducts({
   if (isError || !products)
     return (
       <TableError
-        errorMessage="Something went wrong while trying to fetch products."
+        errorMessage="Algo fue mal mientras intentaba traer los productos."
         refetch={refetch}
       />
     );

@@ -2,7 +2,7 @@
 
 import { useRef, LegacyRef, useState, useTransition, useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, FieldErrors } from "react-hook-form";
+import { useForm, FieldErrors, SubmitHandler, SubmitErrorHandler } from "react-hook-form";
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
@@ -30,7 +30,7 @@ import {
 } from "@/components/shared/form";
 import { FormSubmitButton } from "@/components/shared/form/FormSubmitButton";
 
-import { productFormSchema, ProductFormData } from "./schema";
+import { productFormSchema, ProductFormInput, ProductFormData } from "./schema";
 import { objectToFormData } from "@/helpers/objectToFormData";
 import { ProductServerActionResponse } from "@/types/server-action";
 
@@ -39,7 +39,9 @@ type BaseProductFormProps = {
   description: string;
   submitButtonText: string;
   actionVerb: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
+  openSheet?: boolean;
+  setOpenSheet?: (_: boolean) => void;
   action: (formData: FormData) => Promise<ProductServerActionResponse>;
 };
 
@@ -56,6 +58,7 @@ type EditProductFormProps = BaseProductFormProps & {
 type ProductFormProps = AddProductFormProps | EditProductFormProps;
 
 export default function ProductFormSheet({
+  openSheet = false,
   title,
   description,
   submitButtonText,
@@ -64,6 +67,7 @@ export default function ProductFormSheet({
   previewImage,
   children,
   action,
+  setOpenSheet
 }: ProductFormProps) {
   const queryClient = useQueryClient();
   const [isPending, startTransition] = useTransition();
@@ -72,7 +76,11 @@ export default function ProductFormSheet({
   const imageDropzoneRef = useRef<HTMLDivElement>(null);
   const categoryRef = useRef<HTMLButtonElement>(null);
 
-  const form = useForm<ProductFormData>({
+  useEffect(() => {
+    setIsSheetOpen(openSheet)
+  }, [openSheet])
+
+  const form = useForm<ProductFormInput, any, ProductFormData>({
     resolver: zodResolver(productFormSchema),
     defaultValues: {
       name: "",
@@ -114,16 +122,17 @@ export default function ProductFormSheet({
       } else {
         form.reset();
         toast.success(
-          `Product "${result.product.name}" ${actionVerb} successfully!`,
+          `Producto "${result.product.name}" ${actionVerb} exitosamente!`,
           { position: "top-center" }
         );
         queryClient.invalidateQueries({ queryKey: ["products"] });
         setIsSheetOpen(false);
+        setOpenSheet?.(false);
       }
     });
   };
 
-  const onInvalid = (errors: FieldErrors<ProductFormData>) => {
+  const onInvalid = (errors: FieldErrors<ProductFormInput>) => {
     if (errors.image) {
       imageDropzoneRef.current?.focus();
     } else if (errors.category) {
@@ -131,8 +140,13 @@ export default function ProductFormSheet({
     }
   };
 
+  const handleSheetOpenChange = (open: boolean) => {
+    setIsSheetOpen(open);
+    setOpenSheet?.(open);
+  }
+
   return (
-    <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+    <Sheet open={isSheetOpen} onOpenChange={handleSheetOpenChange}>
       {children}
 
       <SheetContent className="w-[90%] max-w-5xl">
@@ -152,26 +166,26 @@ export default function ProductFormSheet({
               <FormSheetBody>
                 <div
                   className="space-y-6"
-                  ref={setContainer as LegacyRef<HTMLDivElement>}
+                  ref={setContainer as any}
                 >
                   <FormTextInput
                     control={form.control}
                     name="name"
-                    label="Product Name"
-                    placeholder="Product Name / Title"
+                    label="Nombre"
+                    placeholder="Nombre del producto"
                   />
 
                   <FormTextarea
                     control={form.control}
                     name="description"
-                    label="Product Description"
-                    placeholder="Product Description"
+                    label="Descripción"
+                    placeholder="Descripción del producto"
                   />
 
                   <FormImageInput
                     control={form.control}
                     name="image"
-                    label="Product Image"
+                    label="Foto"
                     previewImage={previewImage}
                     ref={imageDropzoneRef}
                   />
@@ -179,14 +193,14 @@ export default function ProductFormSheet({
                   <FormTextInput
                     control={form.control}
                     name="sku"
-                    label="Product SKU"
-                    placeholder="Product SKU"
+                    label="SKU"
+                    placeholder="SKU del producto"
                   />
 
                   <FormCategoryInput
                     control={form.control}
                     name="category"
-                    label="Category"
+                    label="Categoría"
                     container={container || undefined}
                     ref={categoryRef}
                   />
@@ -194,30 +208,30 @@ export default function ProductFormSheet({
                   <FormPriceInput
                     control={form.control}
                     name="costPrice"
-                    label="Cost Price"
-                    placeholder="Original Price"
+                    label="Costo"
+                    placeholder="Precio original"
                   />
 
                   <FormPriceInput
                     control={form.control}
                     name="salesPrice"
-                    label="Sale Price"
-                    placeholder="Sale Price"
+                    label="Precio de la venta"
+                    placeholder="Precio de la venta"
                   />
 
                   <FormTextInput
                     control={form.control}
                     name="stock"
-                    label="Product Quantity"
-                    placeholder="Product Quantity"
+                    label="Cantidad de productos"
+                    placeholder="Canntidad de productos"
                     type="number"
                   />
 
                   <FormTextInput
                     control={form.control}
                     name="minStockThreshold"
-                    label="Min Stock Threshold"
-                    placeholder="Minimum Stock Threshold"
+                    label="Cantidad segura"
+                    placeholder="Cantidad mínima de stock"
                     type="number"
                   />
 
@@ -225,15 +239,15 @@ export default function ProductFormSheet({
                     form={form}
                     control={form.control}
                     name="slug"
-                    label="Product Slug"
-                    placeholder="Product Slug"
+                    label="Slug del producto"
+                    placeholder="Slug del producto"
                     generateSlugFrom="name"
                   />
                 </div>
               </FormSheetBody>
 
               <FormSheetFooter>
-                <FormSubmitButton isPending={isPending} className="w-full">
+                <FormSubmitButton isPending={isPending}>
                   {submitButtonText}
                 </FormSubmitButton>
               </FormSheetFooter>

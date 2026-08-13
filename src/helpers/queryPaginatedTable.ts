@@ -11,9 +11,10 @@ type Props<TableData, TableName extends keyof PublicTables> = {
   limit: number;
   name: keyof PublicTables;
   query: PostgrestFilterBuilder<
+    any,
     PublicSchema,
     PublicTables[TableName]["Row"],
-    TableData[]
+    any[]
   >;
 };
 
@@ -24,7 +25,7 @@ type Response<TableData> = {
 
 export async function queryPaginatedTable<
   TableData,
-  TableName extends keyof PublicTables
+  TableName extends keyof PublicTables,
 >({
   page,
   limit,
